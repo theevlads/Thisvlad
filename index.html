@@ -217,8 +217,9 @@
             const currentLoss = lossHistory.length ? lossHistory[lossHistory.length - 1] : 0.5;
             document.getElementById('loss-display').innerText = currentLoss.toFixed(4);
 
-            const tbody = document.getElementById('truth-table');
-            tbody.innerHTML = '';
+            const tbody = const btn = document.getElementById('in' + (idx + 1));
+
+
             dataset.forEach(d => {
                 const pred = forward(d.in).output;
                 const isCorrect = Math.round(pred) === d.out;
@@ -249,5 +250,9 @@
                 for (let i = 0; i < steps; i++) loss = trainStep(lr);
 
                 lossHistory.push(loss);
-                if (lossHistory.length > 200) lossHistory.shift();
+                if (lossHistory.length > 200) lossHistory.shift();1. (updateUI(); ... loop();).
+                    loop(); 
+                </script>
+</body>
+</html>
 
