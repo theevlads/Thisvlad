@@ -1,6 +1,6 @@
-!DOCTYPE html
-html lang="ru"
-head
+<!DOCTYPE html>
+<html lang="ru">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Симулятор Нейросети XOR</title>
@@ -128,18 +128,18 @@ head
         const sigmoid = x => 1 / (1 + Math.exp(-x));
         const dSigmoid = y => y * (1 - y);
 
-        const dataset = [
-            { in:, out: 0 },
-            { in:, out: 1 },
-            { in:, out: 1 },
-            { in:, out: 0 }
-        ];
+        const dataset = Array.of(
+            { in: Array.of(0, 0), out: 0 },
+            { in: Array.of(0, 1), out: 1 },
+            { in: Array.of(1, 0), out: 1 },
+            { in: Array.of(1, 1), out: 0 }
+        );
 
         let wIH, wHO, bH, bO;
         let epoch = 0;
         let isTraining = false;
-        let lossHistory = [];
-        let manualInputs =;
+        let lossHistory = new Array();
+        let manualInputs = Array.of(0, 0);
 
         function initNetwork() {
             wIH = Array.from({ length: 2 }, () => Array.from({ length: 4 }, () => Math.random() * 2 - 1));
@@ -147,12 +147,12 @@ head
             bH = Array.from({ length: 4 }, () => Math.random() * 2 - 1);
             bO = Math.random() * 2 - 1;
             epoch = 0;
-            lossHistory = [];
+            lossHistory = new Array();
             updateUI();
         }
 
         function forward(inputs) {
-            let hidden = [];
+            let hidden = new Array();
             for (let j = 0; j < 4; j++) {
                 let sum = bH[j];
                 for (let i = 0; i < 2; i++) sum += inputs[i] * wIH[i][j];
@@ -171,7 +171,7 @@ head
                 totalError += Math.abs(error);
 
                 const dOut = error * dSigmoid(output);
-                let dHidden = [];
+                let dHidden = new Array();
                 for (let j = 0; j < 4; j++) {
                     dHidden[j] = (dOut * wHO[j]) * dSigmoid(hidden[j]);
                 }
@@ -250,12 +250,4 @@ head
 
                 lossHistory.push(loss);
                 if (lossHistory.length > 200) lossHistory.shift();
-                updateUI();
-            }
-const dataset = [
-    { in:, out: 0 },
-    { in:, out: 1 },
-    { in:, out: 1 },
-    { in:, out: 0 }
-];
-let manualInputs =;
+
