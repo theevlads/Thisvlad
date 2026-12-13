@@ -1,0 +1,261 @@
+!DOCTYPE html
+html lang="ru"
+head
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Симулятор Нейросети XOR</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --accent: #38bdf8;
+            --success: #4ade80;
+            --danger: #f87171;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 { font-size: 22px; margin-bottom: 5px; color: var(--accent); text-align: center; }
+        p.subtitle { font-size: 13px; color: #94a3b8; margin-top: 0; margin-bottom: 15px; text-align: center; }
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 600px;
+            width: 100%;
+        }
+        .card {
+            background: var(--card);
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        h3 { margin-top: 0; font-size: 16px; }
+        .controls { display: flex; flex-direction: column; gap: 12px; }
+        .control-group { display: flex; flex-direction: column; gap: 6px; }
+        label { font-size: 14px; color: #cbd5e1; display: flex; justify-content: space-between; }
+        input[type="range"] { width: 100%; accent-color: var(--accent); height: 24px; }
+        .buttons { display: flex; gap: 10px; margin-top: 5px; }
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-primary { background: var(--accent); color: #0f172a; }
+        .btn-danger { background: var(--danger); color: #0f172a; }
+        canvas { width: 100%; height: 160px; background: #0b1120; border-radius: 8px; display: block; }
+        table { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 14px; }
+        th, td { padding: 8px; text-align: center; border-bottom: 1px solid #334155; }
+        th { color: #94a3b8; font-weight: normal; }
+        .test-panel { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 12px; }
+        .toggle-btn {
+            width: 55px; height: 55px; font-size: 22px; border-radius: 12px;
+            background: #334155; color: white; border: 2px solid #475569; flex: none;
+        }
+        .toggle-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+        .result-box {
+            padding: 12px 20px; background: #0b1120; border-radius: 12px;
+            font-size: 20px; font-weight: bold; border: 2px solid #334155;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Нейросеть с нуля (XOR)</h1>
+    <p class="subtitle">Мобильная версия симулятора обучения</p>
+
+    <div class="container">
+        <div class="card">
+            <h3>Управление обучением</h3>
+            <div class="controls">
+                <div class="control-group">
+                    <label>Скорость обучения: <span id="lr-val">0.5</span></label>
+                    <input type="range" id="lr" min="0.05" max="2.0" step="0.05" value="0.5">
+                </div>
+                <div class="control-group">
+                    <label>Эпох за кадр: <span id="speed-val">50</span></label>
+                    <input type="range" id="speed" min="1" max="200" step="1" value="50">
+                </div>
+                <div class="buttons">
+                    <button class="btn-primary" id="toggle-train">Старт</button>
+                    <button class="btn-danger" id="reset-net">Сброс</button>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 20px;">Ошибка (Loss): <span id="loss-display">0.5000</span></h3>
+            <p style="font-size: 12px; color: #94a3b8; margin-top: -8px;">Эпох: <span id="epoch-display">0</span></p>
+            <canvas id="lossChart"></canvas>
+        </div>
+
+        <div class="card">
+            <h3>Проверка ответов сети</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>X1</th>
+                        <th>X2</th>
+                        <th>Цель</th>
+                        <th>Ответ сети</th>
+                    </tr>
+                </thead>
+                <tbody id="truth-table"></tbody>
+            </table>
+
+            <h3 style="margin-top: 20px; text-align: center;">Ручной тест (нажмите на 0 или 1)</h3>
+            <div class="test-panel">
+                <button class="toggle-btn" id="in1" onclick="toggleInput(0)">0</button>
+                <span style="font-size: 20px;">⊕</span>
+                <button class="toggle-btn" id="in2" onclick="toggleInput(1)">0</button>
+                <span style="font-size: 20px;">=</span>
+                <div class="result-box" id="manual-out">0.500</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sigmoid = x => 1 / (1 + Math.exp(-x));
+        const dSigmoid = y => y * (1 - y);
+
+        const dataset = [
+            { in:, out: 0 },
+            { in:, out: 1 },
+            { in:, out: 1 },
+            { in:, out: 0 }
+        ];
+
+        let wIH, wHO, bH, bO;
+        let epoch = 0;
+        let isTraining = false;
+        let lossHistory = [];
+        let manualInputs =;
+
+        function initNetwork() {
+            wIH = Array.from({ length: 2 }, () => Array.from({ length: 4 }, () => Math.random() * 2 - 1));
+            wHO = Array.from({ length: 4 }, () => Math.random() * 2 - 1);
+            bH = Array.from({ length: 4 }, () => Math.random() * 2 - 1);
+            bO = Math.random() * 2 - 1;
+            epoch = 0;
+            lossHistory = [];
+            updateUI();
+        }
+
+        function forward(inputs) {
+            let hidden = [];
+            for (let j = 0; j < 4; j++) {
+                let sum = bH[j];
+                for (let i = 0; i < 2; i++) sum += inputs[i] * wIH[i][j];
+                hidden[j] = sigmoid(sum);
+            }
+            let outSum = bO;
+            for (let j = 0; j < 4; j++) outSum += hidden[j] * wHO[j];
+            return { hidden, output: sigmoid(outSum) };
+        }
+
+        function trainStep(lr) {
+            let totalError = 0;
+            for (let data of dataset) {
+                const { hidden, output } = forward(data.in);
+                const error = data.out - output;
+                totalError += Math.abs(error);
+
+                const dOut = error * dSigmoid(output);
+                let dHidden = [];
+                for (let j = 0; j < 4; j++) {
+                    dHidden[j] = (dOut * wHO[j]) * dSigmoid(hidden[j]);
+                }
+
+                for (let j = 0; j < 4; j++) {
+                    wHO[j] += hidden[j] * dOut * lr;
+                    bH[j] += dHidden[j] * lr;
+                    for (let i = 0; i < 2; i++) {
+                        wIH[i][j] += data.in[i] * dHidden[j] * lr;
+                    }
+                }
+                bO += dOut * lr;
+            }
+            epoch++;
+            return totalError / 4;
+        }
+
+        const canvas = document.getElementById('lossChart');
+        const ctx = canvas.getContext('2d');
+
+        function drawChart() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (lossHistory.length < 2) return;
+
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+
+            lossHistory.forEach((loss, idx) => {
+                const x = (idx / (lossHistory.length - 1)) * canvas.width;
+                const y = canvas.height - (loss * canvas.height * 1.8);
+                if (idx === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+        }
+
+        function updateUI() {
+            document.getElementById('epoch-display').innerText = epoch;
+            const currentLoss = lossHistory.length ? lossHistory[lossHistory.length - 1] : 0.5;
+            document.getElementById('loss-display').innerText = currentLoss.toFixed(4);
+
+            const tbody = document.getElementById('truth-table');
+            tbody.innerHTML = '';
+            dataset.forEach(d => {
+                const pred = forward(d.in).output;
+                const isCorrect = Math.round(pred) === d.out;
+                const color = isCorrect ? '#4ade80' : '#f87171';
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${d.in[0]}</td>
+                        <td>${d.in[1]}</td>
+                        <td><b>${d.out}</b></td>
+                        <td style="color: ${color}; font-weight: bold;">${pred.toFixed(4)}</td>
+                    </tr>
+                `;
+            });
+
+            const manualPred = forward(manualInputs).output;
+            const outBox = document.getElementById('manual-out');
+            outBox.innerText = manualPred.toFixed(3);
+            outBox.style.color = manualPred > 0.5 ? '#4ade80' : '#38bdf8';
+
+            drawChart();
+        }
+
+        function loop() {
+            if (isTraining) {
+                const lr = parseFloat(document.getElementById('lr').value);
+                const steps = parseInt(document.getElementById('speed').value);
+                let loss = 0;
+                for (let i = 0; i < steps; i++) loss = trainStep(lr);
+
+                lossHistory.push(loss);
+                if (lossHistory.length > 200) lossHistory.shift();
+                updateUI();
+            }
+const dataset = [
+    { in:, out: 0 },
+    { in:, out: 1 },
+    { in:, out: 1 },
+    { in:, out: 0 }
+];
+let manualInputs =;
