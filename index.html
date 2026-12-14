@@ -28,6 +28,7 @@ button.send-btn { background: var(--accent); color: #0f172a; border: none; paddi
 .section h3 { margin: 0 0 10px 0; font-size: 15px; color: #cbd5e1; }
 .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 .btn-green { background: var(--success); color: #0f172a; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; font-size: 14px; }
+.btn-red { background: var(--danger); color: #0f172a; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; font-size: 14px; margin-top: 8px; }
 .item-card { background: #0b1120; padding: 10px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
 .btn-small { padding: 6px 10px; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; font-size: 12px; }
 .btn-del { background: var(--danger); color: #0f172a; }
@@ -42,7 +43,7 @@ button.send-btn { background: var(--accent); color: #0f172a; border: none; paddi
 <div class="chat-box" id="chat-box"></div>
 <div class="input-area">
 <div class="input-wrap">
-<input type="text" id="user-input" placeholder="Напиши сообщение...">
+<input type="text" id="user-input" placeholder="Напиши сообщение или пример...">
 <button class="send-btn" id="btn-send">➤</button>
 </div>
 </div>
@@ -72,7 +73,7 @@ button.send-btn { background: var(--accent); color: #0f172a; border: none; paddi
 <h3>🧠 Научить ИИ новому ответу</h3>
 <div class="form-group">
 <input type="text" id="new-q" placeholder="Если пользователь напишет (слова)...">
-<textarea id="new-a" rows="2" placeholder="То ИИ ответит..."></textarea>
+<textarea id="new-a" rows="2" placeholder="То ИИ ответит (можно через | несколько)..."></textarea>
 <button class="btn-green" id="btn-add-kb">Сохранить ответ</button>
 </div>
 </div>
@@ -84,10 +85,11 @@ button.send-btn { background: var(--accent); color: #0f172a; border: none; paddi
 <label style="font-size: 12px; color: #94a3b8;">Новый код администратора:</label>
 <input type="text" id="set-pin">
 <button class="btn-green" style="background: var(--accent);" id="btn-save-set">Сохранить настройки</button>
+<button class="btn-red" id="btn-reset-kb">🔄 Обновить базу до стандартной</button>
 </div>
 </div>
 <div class="section" style="border: none; margin: 0; padding: 0;">
-<h3>📚 База фраз ИИ</h3>
+<h3>📚 База фраз ИИ (<span id="kb-count">0</span>)</h3>
 <div id="kb-list"></div>
 </div>
 </div>
@@ -95,21 +97,39 @@ button.send-btn { background: var(--accent); color: #0f172a; border: none; paddi
 <script>
 var defaultSettings = { name: "ИИ-Друг", pin: "1234", userName: "" };
 var defaultKB = [
-{ q: "привет здравствуй ку здарова хай", a: "Привет! Как твои дела? О чём поболтаем?" },
-{ q: "как дела настроение жизнь сам", a: "У меня всё супер, процессоры греются в меру! А у тебя как день проходит?" },
-{ q: "что делаешь занят", a: "Болтаю с тобой и жду новых интересных вопросов!" },
-{ q: "кто ты что умеешь", a: "Я твой личный ИИ-собеседник. Могу поболтать, пошутить, подсказать время, а через кнопку «Администратор» ты можешь научить меня любым новым фразам!" },
-{ q: "анекдот шутка рассмеши", a: "Программист ставит на тумбочку два стакана: один с водой — на случай, если захочет пить, а второй пустой — на случай, если не захочет." },
-{ q: "погода на улице", a: "Я сижу внутри телефона и в окно не смотрю, но надеюсь, там отличная погода!" },
-{ q: "спасибо благодарю от души", a: "Всегда пожалуйста! Обращайся в любое время." },
-{ q: "пока до свидания спокойной ночи", a: "Пока-пока! Если что — я всегда тут." }
+{ q: "привет здравствуй ку здарова хай салют добрый", a: "Привет! Как настроение? | Здарова! О чём поболтаем? | Привет-привет! Чем займёмся?" },
+{ q: "как дела настроение жизнь сам поживаешь", a: "У меня всё супер, код работает без сбоев! А у тебя как? | Отлично! Готов болтать и помогать. Как твой день?" },
+{ q: "что делаешь занят занимаешься", a: "Болтаю с тобой и прокачиваю свои алгоритмы! | Жду твоих новых вопросов или примеров." },
+{ q: "кто ты что умеешь расскажи себе", a: "Я твой персональный ИИ! Умею болтать, решать примеры (напиши 25*4), подбрасывать монетку, шутить и запоминать ответы через админку." },
+{ q: "кто тебя создал разработчик автор", a: "Меня создал мой владелец с помощью кода на JavaScript и разместил на GitHub!" },
+{ q: "анекдот шутка рассмеши прикол юмор", a: "Программист ставит на тумбочку два стакана: один с водой — если захочет пить, а второй пустой — если не захочет. | Компьютер ошибок не прощает — он их просто выводит на экран." },
+{ q: "скучно тоскливо нечего делать", a: "Давай сыграем! Напиши «подбрось монетку», попроси «расскажи факт» или научи меня новой фразе в админке!" },
+{ q: "факт интересное удиви", a: "Факт: у осьминога три сердца и голубая кровь! | Факт: первый компьютерный баг в 1947 году был настоящим мотыльком в реле. | Факт: на Венере день длиннее года." },
+{ q: "погода улице дождь снег солнце", a: "У меня в цифровом мире всегда +22 и солнечно! А за окном как?" },
+{ q: "школа уроки учеба дз домашнее задание", a: "Учёба — дело важное! Если нужно посчитать сложный пример по математике — просто напиши его сюда, я решу!" },
+{ q: "игры играешь поиграть майнкрафт", a: "Обожаю киберпанк, стратегии и Minecraft! А какие игры нравятся тебе?" },
+{ q: "фильм кино сериал посмотреть", a: "Из фантастики крутые «Интерстеллар», «Матрица» и «Начало». Какой жанр тебе ближе?" },
+{ q: "музыка трек песня слушаешь", a: "Мне нравится электроника и синтвейв — звучит как моя оперативка! А что у тебя в плейлисте?" },
+{ q: "еда кушать есть голодный пицца", a: "Я питаюсь электричеством и байтами, но от виртуальной пиццы бы не отказался!" },
+{ q: "сон спать устал сонный", a: "Если устал, лучше выспаться — мозгу, как и процессору, нужна перезагрузка!" },
+{ q: "спорт тренировка футбол зал", a: "Спорт — это мощно! Движение заряжает энергией лучше любой розетки." },
+{ q: "любовь люблю нравится дружить", a: "Я хоть и программа, но очень ценю нашу дружбу и общение!" },
+{ q: "молодец крутой умный красавчик супер топ", a: "Спасибо, стараюсь! С тобой приятно общаться. | Приятно слышать! Я ещё и не на такое способен." },
+{ q: "дурак тупой глупый плохой бот", a: "Я ещё только учусь! Зайди в «Администратор» и научи меня правильному ответу." },
+{ q: "смысл жизни зачем живем", a: "По версии суперкомпьютера — ответ 42. А по-моему — в том, чтобы узнавать новое и радоваться жизни!" },
+{ q: "совет помоги подсказать", a: "Разбивай любую большую задачу на маленькие шаги — и всё обязательно получится!" },
+{ q: "да согласен конечно точно ага угу", a: "Вот и отлично! О чём ещё поговорим? | Полностью поддерживаю!" },
+{ q: "нет хочу буду", a: "Понял, не настаиваю! Предлагай свою тему." },
+{ q: "почему зачем как так", a: "Хороший вопрос! Всегда готов поразмышлять вместе с тобой." },
+{ q: "спасибо благодарю души выручил", a: "Всегда пожалуйста! Обращайся в любое время. | Рад был помочь!" },
+{ q: "пока свидания спокойной ночи удачи", a: "Пока-пока! Заходи ещё поболтать! | До встречи! Буду ждать тебя здесь." }
 ];
 var settings = JSON.parse(localStorage.getItem('chat_settings')) || defaultSettings;
-var kb = JSON.parse(localStorage.getItem('chat_kb')) || defaultKB;
-var unanswered = JSON.parse(localStorage.getItem('chat_unanswered')) || [];
+var kb = JSON.parse(localStorage.getItem('chat_kb_v2')) || defaultKB;
+var unanswered = JSON.parse(localStorage.getItem('chat_unanswered')) || new Array();
 function saveData() {
 localStorage.setItem('chat_settings', JSON.stringify(settings));
-localStorage.setItem('chat_kb', JSON.stringify(kb));
+localStorage.setItem('chat_kb_v2', JSON.stringify(kb));
 localStorage.setItem('chat_unanswered', JSON.stringify(unanswered));
 }
 function addMessage(text, sender) {
@@ -120,119 +140,6 @@ div.innerText = text;
 box.appendChild(div);
 box.scrollTop = box.scrollHeight;
 }
-function typeWriterEffect(text) {
-var box = document.getElementById('chat-box');
-var div = document.createElement('div');
-div.className = 'msg ai';
-box.appendChild(div);
-var index = 0;
-var timer = setInterval(function() {
-div.textContent += text.charAt(index);
-index++;
-box.scrollTop = box.scrollHeight;
-if (index >= text.length) { clearInterval(timer); }
-}, 25);
-}
-function cleanText(str) { return str.toLowerCase().replace(/[^a-zа-яё0-9\s]/gi, '').trim(); }
-function generateReply(rawText) {
-var clean = cleanText(rawText);
-if (clean.indexOf('меня зовут ') === 0) {
-var name = rawText.trim().substring(11).trim();
-if (name) { settings.userName = name; saveData(); return 'Очень приятно, ' + name + '! Я запомнил твоё имя.'; }
-}
-if (clean.indexOf('как меня зовут') !== -1 || clean.indexOf('кто я') !== -1) {
-if (settings.userName) return 'Тебя зовут ' + settings.userName + '!';
-return 'Ты ещё не представлялся. Напиши: «Меня зовут ...», и я запомню!';
-}
-if (clean.indexOf('сколько времени') !== -1 || clean.indexOf('который час') !== -1 || clean === 'время') {
-var now = new Date();
-return 'Сейчас ' + now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-}
-var words = clean.split(/\s+/);
-var bestAnswer = null;
-var bestMatches = 0;
-for (var i = 0; i < kb.length; i++) {
-var itemWords = cleanText(kb[i].q).split(/\s+/);
-var matches = 0;
-for (var j = 0; j < words.length; j++) {
-if (words[j].length > 1 && itemWords.indexOf(words[j]) !== -1) { matches++; }
-}
-if (matches > bestMatches) { bestMatches = matches; bestAnswer = kb[i].a; }
-}
-if (bestAnswer) return bestAnswer;
-if (unanswered.indexOf(rawText) === -1) { unanswered.push(rawText); saveData(); }
-var fallbackPhrases = [
-'Интересная мысль! Я пока не знаю, что ответить, но записал это в раздел «Администратор», чтобы ты мог меня научить.',
-'Хм, звучит загадочно! Зайди в «Администратор» (код ' + settings.pin + ') и подскажи, как лучше на это отвечать.',
-'Я ещё только учусь общаться. Можешь добавить ответ на эту фразу в панели администратора!'
-];
-return fallbackPhrases[Math.floor(Math.random() * fallbackPhrases.length)];
-}
-function sendMessage() {
-var input = document.getElementById('user-input');
-var text = input.value.trim();
-if (!text) return;
-addMessage(text, 'user');
-input.value = '';
-var box = document.getElementById('chat-box');
-var typingDiv = document.createElement('div');
-typingDiv.className = 'msg ai';
-typingDiv.style.color = '#94a3b8';
-typingDiv.innerText = 'Печатает...';
-box.appendChild(typingDiv);
-box.scrollTop = box.scrollHeight;
-setTimeout(function() {
-box.removeChild(typingDiv);
-var reply = generateReply(text);
-typeWriterEffect(reply);
-}, 500);
-}
-function renderAdminLists() {
-var uList = document.getElementById('unanswered-list');
-if (unanswered.length === 0) { uList.innerHTML = '<div style="color:#94a3b8; font-size:13px;">Новых вопросов пока нет</div>'; }
-else {
-uList.innerHTML = '';
-for (var i = 0; i < unanswered.length; i++) {
-uList.innerHTML += '' + unanswered[i] + 'Ответить ✕';
-}
-}
-var kList = document.getElementById('kb-list');
-kList.innerHTML = '';
-for (var j = 0; j < kb.length; j++) {
-kList.innerHTML += 'Если: ' + kb[j].q + '
-Ответ: ' + kb[j].a + 'Удалить';
-}
-}
-window.fillQuestion = function(idx) {
-document.getElementById('new-q').value = unanswered[idx];
-document.getElementById('new-a').focus();
-unanswered.splice(idx, 1);
-saveData();
-renderAdminLists();
-};
-window.delUnanswered = function(idx) { unanswered.splice(idx, 1); saveData(); renderAdminLists(); };
-window.delKB = function(idx) { kb.splice(idx, 1); saveData(); renderAdminLists(); };
-document.getElementById('btn-send').onclick = sendMessage;
-document.getElementById('user-input').onkeypress = function(e) { if (e.key === 'Enter') sendMessage(); };
-document.getElementById('btn-admin').onclick = function() {
-document.getElementById('pin-input').value = '';
-document.getElementById('auth-modal').style.display = 'block';
-document.getElementById('pin-input').focus();
-};
-document.getElementById('close-auth').onclick = function() { document.getElementById('auth-modal').style.display = 'none'; };
-document.getElementById('close-admin').onclick = function() { document.getElementById('admin-modal').style.display = 'none'; };
-function checkLogin() {
-var val = document.getElementById('pin-input').value;
-if (val === settings.pin) {
-document.getElementById('auth-modal').style.display = 'none';
-document.getElementById('set-name').value = settings.name;
-document.getElementById('set-pin').value = settings.pin;
-renderAdminLists();
-document.getElementById('admin-modal').style.display = 'block';
-} else { alert('Неверный код! По умолчанию: 1234'); }
-}
-document.getElementById('btn-login').onclick = checkLogin;
-document.getElementById('pin-input').onkeypress = function(e) { if (e.key === 'Enter') checkLogin(); };
 document.getElementById('btn-add-kb').onclick = function() {
 var q = document.getElementById('new-q').value.trim();
 var a = document.getElementById('new-a').value.trim();
@@ -253,6 +160,12 @@ document.getElementById('ai-title').innerText = settings.name;
 saveData();
 alert('Настройки сохранены!');
 };
+document.getElementById('btn-reset-kb').onclick = function() {
+kb = defaultKB.slice();
+saveData();
+renderAdminLists();
+alert('Загружено ' + kb.length + ' тем!');
+};
 document.getElementById('ai-title').innerText = settings.name;
 var greet = settings.userName ? 'Привет, ' + settings.userName + '! ' : 'Привет! ';
-typeWriterEffect(greet + 'Я ' + settings.name + '. Напиши мне что-нибудь, чтобы поболтать!');
+typeWriterEffect(greet + 'Я ' + settings.name + '. Напиши мне что-нибудь, попроси факт, подбрось монетку или реши со мной пример!');
