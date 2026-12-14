@@ -156,7 +156,7 @@ div.textContent = text;
 }
 }, 40);
 }
-
+function cleanText(str) { return str.toLowerCase().replace(/[^a-zа-яё0-9\s]/gi, '').trim(); }
 function pickRandom(str) {
 var parts = str.split('|');
 return parts[Math.floor(Math.random() * parts.length)].trim();
