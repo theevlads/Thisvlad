@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Самообучающийся AI Ассистент</title>
+<title>AI Ассистент (Самообучение онлайн)</title>
 <style>
 :root {
   --bg: #eef2ff; --chat: #ffffff; --head: linear-gradient(135deg, #4f46e5, #7c3aed);
@@ -30,7 +30,7 @@ body { background: var(--bg); color: var(--text); margin: 0; display: flex; just
 .d-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--brd); margin-bottom: 14px; font-weight: 700; font-size: 17px; }
 .close-btn { background: var(--bot); border: none; color: var(--text); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; font-weight: bold; }
 .opt-btn { width: 100%; background: var(--inp); border: 1px solid var(--brd); color: var(--text); padding: 12px; border-radius: 12px; margin-bottom: 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-.stat-box { background: var(--inp); border: 1px solid var(--brd); padding: 12px; border-radius: 12px; font-size: 13px; color: var(--sub); margin-top: 6px; line-height: 1.4; }
+.stat-box { background: var(--inp); border: 1px solid var(--brd); padding: 12px; border-radius: 12px; font-size: 13px; color: var(--sub); margin-top: 6px; line-height: 1.45; }
 
 .chat { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
 .row { display: flex; align-items: flex-end; gap: 8px; max-width: 86%; }
@@ -39,7 +39,7 @@ body { background: var(--bg); color: var(--text); margin: 0; display: flex; just
 .bubble { padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.45; word-wrap: break-word; }
 .user .bubble { background: var(--head); color: #fff; border-bottom-right-radius: 4px; }
 .bot .bubble { background: var(--bot); color: var(--text); border-bottom-left-radius: 4px; }
-.learn-tag { display: inline-block; font-size: 11px; color: #4f46e5; background: #e0e7ff; padding: 2px 7px; border-radius: 6px; margin-bottom: 4px; font-weight: 600; }
+.learn-tag { display: inline-block; font-size: 11px; color: #4f46e5; background: #e0e7ff; padding: 2px 7px; border-radius: 6px; margin-bottom: 5px; font-weight: 700; }
 .gen-img { width: 100%; max-width: 250px; border-radius: 10px; margin-top: 8px; display: block; }
 .chips { display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto; border-top: 1px solid var(--brd); }
 .chip { background: var(--bot); color: var(--text); border: 1px solid var(--brd); padding: 6px 12px; border-radius: 16px; font-size: 13px; white-space: nowrap; cursor: pointer; }
@@ -58,7 +58,7 @@ body { background: var(--bg); color: var(--text); margin: 0; display: flex; just
       <div class="ava">🧠</div>
       <div>
         <div style="font-weight:700;font-size:16px;">AI Ассистент</div>
-        <div style="font-size:12px;color:#a7f3d0;">● Самообучение из сети</div>
+        <div style="font-size:12px;color:#a7f3d0;" id="net-status">● Подключен к сети</div>
       </div>
     </div>
     <button class="settings-btn" id="open-menu">⚙️ Настройки</button>
@@ -72,15 +72,15 @@ body { background: var(--bg); color: var(--text); margin: 0; display: flex; just
     </div>
     <button class="opt-btn" id="theme-btn"><span>Тема оформления</span><b id="theme-txt">☀️ Светлая</b></button>
     <button class="opt-btn" id="voice-btn"><span>Озвучка голосом</span><b id="voice-txt">🔇 Выкл</b></button>
-    <button class="opt-btn" id="clear-btn"><span>Очистить историю</span><b>🗑️</b></button>
+    <button class="opt-btn" id="clear-btn"><span>Очистить историю чата</span><b>🗑️</b></button>
     <div class="stat-box">
-      🌐 <b>Автообучение активно:</b> если ответа нет в базе, ИИ сам находит его в интернете и запоминает навсегда.<br><br>
-      Выучено из сети: <b id="learned-count" style="color:var(--text);">0</b> тем.
+      📶 <b>Обучение по Wi-Fi:</b> когда вы задаёте незнакомый вопрос, ассистент сам скачивает ответ из интернета и сохраняет в память.<br><br>
+      Выучено тем из сети: <b id="learned-count" style="color:var(--text);">0</b>
     </div>
   </div>
 
   <div class="chat" id="chat">
-    <div class="row bot"><div class="bubble">Привет! Я умею <b>учиться сам из интернета</b>. Спроси меня о чём угодно (например: <i>«Что такое чёрная дыра»</i> или <i>«Кто такой Юрий Гагарин»</i>) — я найду ответ в сети и запомню его!</div></div>
+    <div class="row bot"><div class="bubble">Привет! Я подключён к сети и <b>обучаюсь сам</b>. Спроси меня о чём угодно (например: <i>«Что такое квантовый компьютер»</i> или <i>«Кто такой Никола Тесла»</i>) — я найду ответ в интернете и запомню его!</div></div>
   </div>
 
   <div class="chips" id="chips"></div>
@@ -94,15 +94,15 @@ body { background: var(--bg); color: var(--text); margin: 0; display: flex; just
 
 <script>
 const baseQA = [
-  { q: "Привет", a: "Привет! Задай любой вопрос — если я чего-то не знаю, сам найду в интернете и запомню!", k: ["привет", "здравствуй", "хай", "ку"] },
-  { q: "Как дела?", a: "Отлично! Постоянно изучаю интернет и становлюсь умнее.", k: ["как дела", "как ты", "как жизнь"] },
-  { q: "Кто ты?", a: "Я самообучающийся AI-ассистент, подключённый к базе знаний интернета.", k: ["кто ты", "что ты", "бот"] },
+  { q: "Привет", a: "Привет! Задай любой вопрос — если я чего-то не знаю, сам найду через интернет и запомню!", k: ["привет", "здравствуй", "хай", "ку"] },
+  { q: "Как дела?", a: "Отлично! Сигнал стабильный, готов учиться новому из интернета.", k: ["как дела", "как ты", "как жизнь"] },
+  { q: "Кто ты?", a: "Я самообучающийся AI-ассистент. Беру знания из интернета и сохраняю их в своей памяти.", k: ["кто ты", "что ты", "бот"] },
   { q: "Расскажи шутку", a: "Программист ставит на тумбочку два стакана: один с водой — на случай, если захочет пить, второй пустой — на случай, если не захочет.", k: ["шутка", "анекдот", "пошути"] },
   { q: "Спасибо", a: "Всегда рад помочь! Спрашивай ещё.", k: ["спасибо", "благодарю"] },
   { q: "Пока", a: "До встречи! Все новые знания я сохранил в памяти.", k: ["пока", "до свидания"] }
 ];
 
-let learnedQA = JSON.parse(localStorage.getItem('ai_auto_learned') || '[]');
+let learnedQA = JSON.parse(localStorage.getItem('ai_wifi_learned') || '[]');
 let kb = [...baseQA, ...learnedQA];
 
 const chat = document.getElementById('chat');
@@ -110,7 +110,21 @@ const inp = document.getElementById('inp');
 const drawer = document.getElementById('drawer');
 const overlay = document.getElementById('overlay');
 const learnedCount = document.getElementById('learned-count');
+const netStatus = document.getElementById('net-status');
 learnedCount.textContent = learnedQA.length;
+
+function updateNetStatus() {
+  if (navigator.onLine) {
+    netStatus.textContent = '● Онлайн • Обучение по Wi-Fi';
+    netStatus.style.color = '#a7f3d0';
+  } else {
+    netStatus.textContent = '● Нет сети • Работа из памяти';
+    netStatus.style.color = '#fca5a5';
+  }
+}
+window.addEventListener('online', updateNetStatus);
+window.addEventListener('offline', updateNetStatus);
+updateNetStatus();
 
 const setMenu = (s) => { drawer.classList.toggle('open', s); overlay.classList.toggle('show', s); };
 document.getElementById('open-menu').onclick = () => setMenu(true);
@@ -140,31 +154,36 @@ function speak(t) {
   window.speechSynthesis.speak(u);
 }
 
-document.getElementById('clear-btn').onclick = () => { chat.innerHTML = ''; addBot('История чата очищена, но все выученные из интернета знания остались в памяти!'); setMenu(false); };
+document.getElementById('clear-btn').onclick = () => {
+  chat.innerHTML = '';
+  addBot('Чат очищен, но все знания, полученные из интернета, сохранены в памяти!');
+  setMenu(false);
+};
 
 const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 const micBtn = document.getElementById('mic-btn');
 if (SpeechRec) {
   const rec = new SpeechRec();
   rec.lang = 'ru-RU';
-  micBtn.onclick = () => micBtn.classList.contains('rec') ? rec.stop() : rec.start();
-  rec.onstart = () => micBtn.classList.add('rec');
-  rec.onresult = (e) => { inp.value = e.results[0][0].transcript; send(); };
-  rec.onend = () => micBtn.classList.remove('rec');
-} else { micBtn.style.display = 'none'; }
-
-["Что такое чёрная дыра", "Кто такой Альберт Эйнштейн", "Нарисуй космос", "Расскажи шутку"].forEach(txt => {
-  const b = document.createElement('button');
-  b.className = 'chip'; b.textContent = txt;
-  b.onclick = () => send(txt);
-  document.getElementById('chips').appendChild(b);
-});
-
-function addUser(t) {
-[searchTopic.toLowerCase()] };
+const searchRes = await fetch(searchUrl);
+const searchData = await searchRes.json();
+if (searchData.query && searchData.query.search && searchData.query.search.length > 0) {
+const pageTitle = searchData.query.search[0].title;
+const summaryUrl = https://wikipedia.org{encodeURIComponent(pageTitle)};
+const summaryRes = await fetch(summaryUrl);
+const summaryData = await summaryRes.json();
+if (summaryData.extract) {
+const sentences = summaryData.extract.split('. ');
+const shortAnswer = sentences.slice(0, 2).join('. ') + (sentences.length > 1 ? '.' : '');
+const keywords = searchTopic.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+const newEntry = {
+q: query,
+a: shortAnswer,
+k: keywords.length ? keywords : [searchTopic.toLowerCase()]
+};
 learnedQA.push(newEntry);
 kb.push(newEntry);
-localStorage.setItem('ai_auto_learned', JSON.stringify(learnedQA));
+localStorage.setItem('ai_wifi_learned', JSON.stringify(learnedQA));
 learnedCount.textContent = learnedQA.length;
 loadingRow.remove();
 addBot(shortAnswer, true);
@@ -172,10 +191,10 @@ return;
 }
 }
 loadingRow.remove();
-addBot('Я поискал в интернете, но не нашёл точного определения. Попробуй переформулировать запрос короче!');
+addBot('Я проверил в интернете, но точной статьи не нашлось. Попробуй спросить другими словами (например: «Что такое Солнце»).');
 } catch (e) {
 loadingRow.remove();
-addBot('Не удалось подключиться к сети для поиска. Проверь интернет-соединение.');
+addBot('Ошибка связи при поиске в сети. Проверьте подключение к Wi-Fi.');
 }
 }
 function send(preset = null) {
