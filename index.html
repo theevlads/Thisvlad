@@ -27,8 +27,8 @@ input, textarea { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid
 .sec h3 { margin: 0; font-size: 14px; color: #cbd5e1; }
 .btn-g { background: #4ade80; color: #0f172a; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
 .btn-r { background: #f87171; color: #0f172a; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
-.item { background: #0b1120; padding: 8px 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
-.sm { padding: 5px 8px; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; font-size: 12px; }
+.item { background: #0b1120; padding: 8px 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 6px; }
+.sm { padding: 5px 8px; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; font-size: 12px; margin-left: 4px; }
 </style>
 </head>
 <body>
@@ -76,7 +76,7 @@ input, textarea { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid
 </div>
 <script>
 var defSet = { name: 'ИИ-Друг', pin: '1234', user: '' };
-var defKB = new Array(
+var defKB = [
 { q: 'привет здравствуй ку здарова хай', a: 'Привет! Как настроение? | Здарова! О чём поболтаем?' },
 { q: 'как дела настроение жизнь', a: 'У меня всё супер! А у тебя как? | Отлично, готов болтать!' },
 { q: 'что делаешь занят', a: 'Болтаю с тобой и жду новых вопросов!' },
@@ -95,16 +95,18 @@ var defKB = new Array(
 { q: 'дурак тупой глупый бот', a: 'Я ещё учусь! Зайди в Администратор и научи меня отвечать лучше.' },
 { q: 'спасибо благодарю души', a: 'Всегда пожалуйста! Обращайся.' },
 { q: 'пока свидания спокойной ночи', a: 'Пока-пока! Заходи ещё поболтать!' }
-);
+];
+
 var cfg = JSON.parse(localStorage.getItem('ai_cfg')) || defSet;
 var kb = JSON.parse(localStorage.getItem('ai_kb3')) || defKB;
-var unans = JSON.parse(localStorage.getItem('ai_unans')) || new Array();
+var unans = JSON.parse(localStorage.getItem('ai_unans')) || [];
 
 function save() {
 localStorage.setItem('ai_cfg', JSON.stringify(cfg));
 localStorage.setItem('ai_kb3', JSON.stringify(kb));
 localStorage.setItem('ai_unans', JSON.stringify(unans));
 }
+
 function addMsg(txt, cls) {
 var c = document.getElementById('chat');
 var d = document.createElement('div');
@@ -113,6 +115,7 @@ d.textContent = txt;
 c.appendChild(d);
 c.scrollTop = c.scrollHeight;
 }
+
 function typeMsg(txt) {
 var c = document.getElementById('chat');
 var d = document.createElement('div');
@@ -123,15 +126,22 @@ var t = setInterval(function() {
 i++;
 d.textContent = txt.slice(0, i) + ' ▍';
 c.scrollTop = c.scrollHeight;
-if (i >= txt.length) { clearInterval(t); d.textContent = txt; }
+if (i >= txt.length) {
+clearInterval(t);
+d.textContent = txt;
+}
 }, 30);
 }
+
 function clean(s) {
 var ok = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюяabcdefghijklmnopqrstuvwxyz0123456789 ';
 var l = s.toLowerCase(), r = '';
-for (var i = 0; i < l.length; i++) { if (ok.indexOf(l.charAt(i)) !== -1) r += l.charAt(i); }
+for (var i = 0; i < l.length; i++) {
+if (ok.indexOf(l.charAt(i)) !== -1) r += l.charAt(i);
+}
 return r.trim();
 }
+
 function math(raw) {
 var s = raw.split(',').join('.').split('x').join('*').split('X').join('*').split('х').join('*').split('Х').join('*').split('×').join('*').split(':').join('/');
 var ok = '0123456789+-*/(). ';
@@ -153,6 +163,7 @@ if (typeof v === 'number' && isFinite(v)) return '🧮 ' + ex + ' = ' + Number(v
 }
 return null;
 }
+
 function reply(raw) {
 var c = clean(raw);
 if (c.indexOf('меня зовут ') === 0) {
@@ -173,7 +184,9 @@ if (m) return m;
 var w = c.split(' '), best = null, max = 0;
 for (var i = 0; i < kb.length; i++) {
 var iw = clean(kb[i].q).split(' '), cnt = 0;
-for (var j = 0; j < w.length; j++) { if (w[j].length > 1 && iw.indexOf(w[j]) !== -1) cnt++; }
+for (var j = 0; j < w.length; j++) {
+if (w[j].length > 1 && iw.indexOf(w[j]) !== -1) cnt++;
+}
 if (cnt > max) { max = cnt; best = kb[i].a; }
 }
 if (best) {
@@ -183,6 +196,7 @@ return p[Math.floor(Math.random() * p.length)].trim();
 if (unans.indexOf(raw) === -1) { unans.push(raw); save(); }
 return 'Интересно! Зайди в «Администратор» (код ' + cfg.pin + ') и научи меня отвечать на это.';
 }
+
 function send() {
 var inp = document.getElementById('inp');
 var txt = inp.value.trim();
@@ -196,27 +210,77 @@ tmp.style.color = '#94a3b8';
 tmp.textContent = 'Печатает...';
 c.appendChild(tmp);
 c.scrollTop = c.scrollHeight;
-setTimeout(function() { c.removeChild(tmp); typeMsg(reply(txt)); }, 400);
+setTimeout(function() {
+c.removeChild(tmp);
+typeMsg(reply(txt));
+}, 400);
 }
+
 function render() {
 var ul = document.getElementById('ulist');
-ul.innerHTML = unans.length ? '' : 'Пусто';
-for (var i = 0; i < unans.length; i++) {
-ul.innerHTML += '' + unans[i] + 'Ответить ✕';
+ul.innerHTML = '';
+if (unans.length === 0) {
+textContent = 'Новых вопросов нет';
+} else {
+unans.forEach(function(item, i) {
+var row = document.createElement('div');
+row.className = 'item';
+var sp = document.createElement('span');
+sp.textContent = item;
+var btns = document.createElement('div');
+var b1 = document.createElement('button');
+b1.className = 'sm';
+b1.style.background = '#38bdf8';
+b1.textContent = 'Ответить';
+b1.onclick = function() {
+document.getElementById('nq').value = unans[i];
+unans.splice(i, 1);
+save();
+render();
+};
+var b2 = document.createElement('button');
+b2.className = 'sm';
+b2.style.background = '#f87171';
+b2.textContent = '✕';
+b2.onclick = function() {
+unans.splice(i, 1);
+save();
+render();
+};
+btns.appendChild(b1);
+btns.appendChild(b2);
+row.appendChild(sp);
+row.appendChild(btns);
+ul.appendChild(row);
+});
 }
 var kl = document.getElementById('klist');
 kl.innerHTML = '';
-for (var j = 0; j < kb.length; j++) {
-kl.innerHTML += 'В: ' + kb[j].q + '
-О: ' + kb[j].a + 'Удалить';
+kb.forEach(function(item, j) {
+var row = document.createElement('div');
+row.className = 'item';
+var sp = document.createElement('span');
+sp.textContent = 'В: ' + item.q + ' -> О: ' + item.a;
+var bDel = document.createElement('button');
+bDel.className = 'sm';
+bDel.style.background = '#f87171';
+bDel.textContent = 'Удалить';
+bDel.onclick = function() {
+kb.splice(j, 1);
+save();
+render();
+};
+row.appendChild(sp);
+row.appendChild(bDel);
+kl.appendChild(row);
+});
 }
-}
-window.fill = function(i) { document.getElementById('nq').value = unans[i]; unans.splice(i, 1); save(); render(); };
-window.delU = function(i) { unans.splice(i, 1); save(); render(); };
-window.delK = function(i) { kb.splice(i, 1); save(); render(); };
 document.getElementById('send').onclick = send;
 document.getElementById('inp').onkeypress = function(e) { if (e.key === 'Enter') send(); };
-document.getElementById('open-adm').onclick = function() { document.getElementById('pin').value = ''; document.getElementById('m-pin').style.display = 'block'; };
+document.getElementById('open-adm').onclick = function() {
+document.getElementById('pin').value = '';
+document.getElementById('m-pin').style.display = 'block';
+};
 document.getElementById('c-pin').onclick = function() { document.getElementById('m-pin').style.display = 'none'; };
 document.getElementById('c-adm').onclick = function() { document.getElementById('m-adm').style.display = 'none'; };
 document.getElementById('login').onclick = function() {
@@ -226,25 +290,38 @@ document.getElementById('sname').value = cfg.name;
 document.getElementById('spin').value = cfg.pin;
 render();
 document.getElementById('m-adm').style.display = 'block';
-} else { alert('Неверный код!'); }
+} else {
+alert('Неверный код!');
+}
 };
 document.getElementById('add-kb').onclick = function() {
-var q = document.getElementById('nq').value.trim(), a = document.getElementById('na').value.trim();
+var q = document.getElementById('nq').value.trim();
+var a = document.getElementById('na').value.trim();
 if (!q || !a) return alert('Заполните оба поля!');
 kb.push({ q: q, a: a });
 document.getElementById('nq').value = '';
 document.getElementById('na').value = '';
-save(); render(); alert('Добавлено!');
+save();
+render();
+alert('Добавлено!');
 };
 document.getElementById('save-set').onclick = function() {
-var n = document.getElementById('sname').value.trim(), p = document.getElementById('spin').value.trim();
+var n = document.getElementById('sname').value.trim();
+var p = document.getElementById('spin').value.trim();
 if (n) cfg.name = n;
 if (p) cfg.pin = p;
 document.getElementById('title').textContent = cfg.name;
-save(); alert('Сохранено!');
+save();
+alert('Сохранено!');
 };
-document.getElementById('reset-kb').onclick = function() { kb = defKB.slice(); save(); render(); alert('База обновлена!'); };
+document.getElementById('reset-kb').onclick = function() {
+kb = defKB.slice();
+save();
+render();
+alert('База обновлена!');
+};
 document.getElementById('title').textContent = cfg.name;
 typeMsg((cfg.user ? 'Привет, ' + cfg.user + '! ' : 'Привет! ') + 'Я ' + cfg.name + '. Напиши мне что-нибудь!');
-
-
+  </script>
+</body>
+</html>
