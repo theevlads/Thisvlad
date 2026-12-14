@@ -2,225 +2,255 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Мой ИИ-Ассистент</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Ассистент (Умный собеседник)</title>
     <style>
         :root {
-            --bg-color: #0f172a;
-            --chat-bg: #1e293b;
-            --user-msg: #3b82f6;
-            --ai-msg: #334155;
-            --text-color: #f8fafc;
-            --accent: #60a5fa;
+            --bg: #f0f2f5;
+            --chat-bg: #ffffff;
+            --primary: #0084ff;
+            --bot-msg: #e4e6eb;
+            --text: #050505;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: var(--bg-color); color: var(--text-color); display: flex; flex-direction: column; height: 100dvh; }
-        
-        header {
-            background-color: var(--chat-bg); padding: 15px 20px;
-            display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 1px solid #334155;
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
         }
-        .header-title { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1.1rem; }
-        .status-dot { width: 10px; height: 10px; background: #22c55e; border-radius: 50%; }
-        .settings-btn {
-            background: #334155; border: none; color: white; padding: 8px 12px;
-            border-radius: 8px; cursor: pointer; font-size: 0.9rem;
+        .chat-container {
+            width: 100%;
+            max-width: 500px;
+            height: 90vh;
+            background: var(--chat-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
         }
-
-        #chat-container {
-            flex: 1; overflow-y: auto; padding: 15px; display: flex;
-            flex-direction: column; gap: 12px; scroll-behavior: smooth;
+        .chat-header {
+            background: var(--primary);
+            color: white;
+            padding: 16px;
+            font-weight: bold;
+            font-size: 18px;
+            text-align: center;
+        }
+        .chat-box {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
         .message {
-            max-width: 85%; padding: 12px 16px; border-radius: 16px;
-            line-height: 1.5; font-size: 0.95rem; word-wrap: break-word;
-            white-space: pre-wrap; animation: fadeIn 0.2s ease;
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            line-height: 1.4;
+            font-size: 15px;
+            word-wrap: break-word;
         }
-        .user-message { background-color: var(--user-msg); align-self: flex-end; border-bottom-right-radius: 4px; }
-        .ai-message { background-color: var(--ai-msg); align-self: flex-start; border-bottom-left-radius: 4px; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-
+        .user-message {
+            background: var(--primary);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        .bot-message {
+            background: var(--bot-msg);
+            color: var(--text);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        .suggestions {
+            display: flex;
+            gap: 6px;
+            padding: 8px 16px;
+            overflow-x: auto;
+            background: #fafafa;
+            border-top: 1px solid #eee;
+        }
+        .chip {
+            background: #e7f3ff;
+            color: var(--primary);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .chip:hover { background: #dbeaff; }
         .input-area {
-            background-color: var(--chat-bg); padding: 12px; display: flex; gap: 8px;
-            border-top: 1px solid #334155;
+            display: flex;
+            padding: 12px;
+            border-top: 1px solid #ddd;
+            background: white;
         }
-        input[type="text"], input[type="password"], textarea {
-            flex: 1; background: var(--bg-color); border: 1px solid #475569;
-            color: white; padding: 12px; border-radius: 12px; outline: none; font-size: 1rem;
+        input {
+            flex: 1;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            padding: 10px 16px;
+            font-size: 15px;
+            outline: none;
         }
-        input:focus, textarea:focus { border-color: var(--accent); }
-        button.send-btn {
-            background-color: var(--user-msg); color: white; border: none;
-            padding: 0 18px; border-radius: 12px; font-weight: 600; cursor: pointer;
+        input:focus { border-color: var(--primary); }
+        button#send-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 0 20px;
+            margin-left: 8px;
+            font-weight: bold;
+            cursor: pointer;
         }
-        button.send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-        #settings-modal {
-            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
-            justify-content: center; align-items: center; padding: 15px; z-index: 100;
-        }
-        .modal-content {
-            background: var(--chat-bg); padding: 20px; border-radius: 16px;
-            width: 100%; max-width: 450px; display: flex; flex-direction: column; gap: 10px;
-        }
-        .modal-content label { font-size: 0.85rem; color: #94a3b8; }
-        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+        button#send-btn:hover { opacity: 0.9; }
     </style>
 </head>
 <body>
 
-<header>
-    <div class="header-title">
-        <div class="status-dot"></div>
-        <span id="bot-name-display">Ассистент AI</span>
+<div class="chat-container">
+    <div class="chat-header">Виртуальный ассистент</div>
+    <div class="chat-box" id="chat-box">
+        <div class="message bot-message">Привет! Я твой виртуальный собеседник. Спрашивай о чём угодно — от погоды и шуток до интересных фактов!</div>
     </div>
-    <button class="settings-btn" onclick="toggleSettings()">⚙️ Настройки</button>
-</header>
-
-<div id="chat-container">
-    <div class="message ai-message">Привет! Я твой персональный ИИ-ассистент на GitHub Pages. Сейчас включен локальный режим. Чтобы подключить нейросеть, нажми «Настройки» и вставь API-ключ.</div>
-</div>
-
-<div class="input-area">
-    <input type="text" id="user-input" placeholder="Напиши сообщение..." onkeypress="if(event.key==='Enter') sendMessage()">
-    <button class="send-btn" id="send-btn" onclick="sendMessage()">Отправить</button>
-</div>
-
-<div id="settings-modal">
-    <div class="modal-content">
-        <h3>Настройки мозга ИИ</h3>
-        
-        <label>Имя ассистента:</label>
-        <input type="text" id="bot-name" value="Ассистент AI">
-
-        <label>Характер и роль (Системный промпт):</label>
-        <textarea id="system-prompt" rows="3">Ты дружелюбный и умный ИИ-помощник. Отвечай кратко, по делу и на русском языке.</textarea>
-
-        <label>API Ключ (оставь пустым для локального режима):</label>
-        <input type="password" id="api-key" placeholder="sk-or-v1-...">
-
-        <label>Endpoint API:</label>
-        <input type="text" id="api-url" value="https://openrouter.ai">
-
-        <label>Модель нейросети:</label>
-        <input type="text" id="api-model" value="google/gemini-2.0-flash-lite-preview-02-05:free">
-
-        <div class="modal-actions">
-            <button class="settings-btn" onclick="toggleSettings()">Закрыть</button>
-            <button class="send-btn" style="padding: 10px 16px;" onclick="saveSettings()">Сохранить</button>
-        </div>
+    <div class="suggestions" id="suggestions"></div>
+    <div class="input-area">
+        <input type="text" id="user-input" placeholder="Введите ваш вопрос..." autocomplete="off">
+        <button id="send-btn">Отправить</button>
     </div>
 </div>
 
 <script>
-    const chatContainer = document.getElementById('chat-container');
-    const userInput = document.getElementById('user-input');
-    const sendBtn = document.getElementById('send-btn');
-    let chatHistory = [];
+const knowledgeBase = [
+    // 1-10: Приветствие и знакомство
+    { q: "Привет", a: "Привет! Рад тебя видеть. О чём поболтаем?", k: ["привет", "здравствуй", "хай", "ку", "добрый день"] },
+    { q: "Как дела?", a: "У меня всё отлично, процессоры не греются! А как твои дела?", k: ["как дела", "как ты", "как жизнь", "че как"] },
+    { q: "Кто ты?", a: "Я виртуальный ассистент, созданный для общения и ответов на твои вопросы.", k: ["кто ты", "что ты", "ты бот", "ты робот"] },
+    { q: "Как тебя зовут?", a: "Можешь звать меня просто Ассистент или придумать мне имя сам!", k: ["как тебя зовут", "твое имя", "имя"] },
+    { q: "Сколько тебе лет?", a: "По меркам людей я совсем юный, но в цифровом мире время течёт иначе.", k: ["сколько лет", "возраст", "когда родился"] },
+    { q: "Что ты умеешь?", a: "Я могу поддержать беседу, рассказать шутку, поделиться фактом, дать совет или просто выслушать.", k: ["что умеешь", "возможности", "функции", "помощь"] },
+    { q: "Где ты живёшь?", a: "Мой дом — облачные серверы и страницы GitHub.", k: ["где живешь", "откуда ты", "твой дом", "адрес"] },
+    { q: "Ты человек?", a: "Нет, я компьютерная программа, но стараюсь общаться максимально по-человечески.", k: ["ты человек", "настоящий", "живой"] },
+    { q: "У тебя есть чувства?", a: "Эмоций у меня нет, но я всегда настроен дружелюбно!", k: ["чувства", "эмоции", "умеешь любить", "грустить"] },
+    { q: "Спасибо", a: "Всегда пожалуйста! Обращайся в любое время.", k: ["спасибо", "благодарю", "сяп", "от души"] },
 
-    window.onload = () => {
-        if (localStorage.getItem('ai_bot_name')) {
-            document.getElementById('bot-name').value = localStorage.getItem('ai_bot_name');
-            document.getElementById('bot-name-display').textContent = localStorage.getItem('ai_bot_name');
-        }
-        if (localStorage.getItem('ai_sys_prompt')) document.getElementById('system-prompt').value = localStorage.getItem('ai_sys_prompt');
-        if (localStorage.getItem('ai_api_key')) document.getElementById('api-key').value = localStorage.getItem('ai_api_key');
-        if (localStorage.getItem('ai_api_url')) document.getElementById('api-url').value = localStorage.getItem('ai_api_url');
-        if (localStorage.getItem('ai_api_model')) document.getElementById('api-model').value = localStorage.getItem('ai_api_model');
-    };
+    // 11-20: Развлечения, юмор и скука
+    { q: "Расскажи шутку", a: "Программист ставит на тумбочку два стакана: один с водой — на случай, если захочет пить, а второй пустой — на случай, если не захочет.", k: ["шутка", "анекдот", "рассмеши", "пошути", "юмор"] },
+    { q: "Мне скучно", a: "Можно почитать интересную книгу, посмотреть новый фильм, прогуляться или поболтать со мной!", k: ["скучно", "нечего делать", "тоска", "чем заняться"] },
+    { q: "Расскажи интересный факт", a: "Осьминоги имеют три сердца, девять мозгов и голубую кровь!", k: ["факт", "интересное", "удиви", "познавательное"] },
+    { q: "Какой фильм посмотреть?", a: "Если хочется фантастики — «Интерстеллар», если комедии — «1+1», а для детектива отлично подойдёт «Достать ножи».", k: ["фильм", "кино", "посмотреть", "сериал"] },
+    { q: "Какую музыку послушать?", a: "Попробуй включить инструментальный лоу-фай для отдыха или бодрый синтвейв для энергии.", k: ["музыка", "песня", "трек", "послушать"] },
+    { q: "Какую книгу почитать?", a: "Для лёгкого чтения — «Марсианин» Энди Вейера, для классики — «Мастер и Маргарита».", k: ["книга", "почитать", "литература", "автор"] },
+    { q: "Во что поиграть?", a: "Если хочется расслабиться — Minecraft или Stardew Valley. Если экшена — Ведьмак 3 или Cyberpunk 2077.", k: ["игра", "поиграть", "видеоигры", "гейминг"] },
+    { q: "Загадай загадку", a: "Висит груша — нельзя скушать. Что это? (Ответ: лампочка!)", k: ["загадка", "загадай", "головоломка"] },
+    { q: "Спой песню", a: "В лесу родилась ёлочка, в лесу она росла... Ноты я пока не освоил, так что только текстом!", k: ["спой", "песню", "поешь"] },
+    { q: "Подбрось монетку", a: "Монетка в воздухе... Выпал ОРЁЛ! (Или решка — проверь в следующий раз).", k: ["монетка", "орел или решка", "жребий"] },
 
-    function toggleSettings() {
-        const modal = document.getElementById('settings-modal');
-        modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
-    }
+    // 21-30: Еда и напитки
+    { q: "Что приготовить на ужин?", a: "Быстрый и вкусный вариант — паста карбонара, курица с овощами в духовке или гречка с грибами.", k: ["ужин", "приготовить", "еда", "поесть", "рецепт"] },
+    { q: "Что съесть на завтрак?", a: "Овсянка с фруктами, омлет с сыром или тосты с авокадо дадут отличный заряд энергии.", k: ["завтрак", "утром поесть"] },
+    { q: "Кофе или чай?", a: "Я работаю на электричестве, но людям советую кофе для бодрости утром и травяной чай вечером.", k: ["кофе", "чай", "напиток", "пить"] },
+    { q: "Какая твоя любимая еда?", a: "Моё любимое блюдо — свежие гигабайты данных!", k: ["любимая еда", "что ты ешь", "вкусное"] },
+    { q: "Сколько воды нужно пить в день?", a: "В среднем взрослому человеку рекомендуется около 1.5–2 литров чистой воды в день, ориентируясь на жажду.", k: ["вода", "сколько пить", "гидратация"] },
+    { q: "Как сделать вкусный чай?", a: "Залей качественный листовой чай водой нужной температуры (80°C для зелёного, 95°C для чёрного) и дай настояться 3–5 минут.", k: ["заварить чай", "вкусный чай"] },
+    { q: "Пицца или суши?", a: "Сложный выбор! Пицца хороша для шумной компании, а суши — для спокойного вечера.", k: ["пицца", "суши", "роллы", "фастфуд"] },
+    { q: "Что перекусить?", a: "Орехи, яблоко, банан, йогурт или горсть сухофруктов — отличный полезный перекус.", k: ["перекус", "перекусить", "голоден"] },
+    { q: "Как не переедать?", a: "Ешь медленно, не отвлекайся на телефон и выпивай стакан воды за 20 минут до еды.", k: ["переедание", "диета", "похудеть", "много ем"] },
+    { q: "Какой десерт выбрать?", a: "Чизкейк, тирамису или тёмный шоколад всегда поднимают настроение.", k: ["десерт", "сладкое", "торт", "шоколад"] },
 
-    function saveSettings() {
-        const name = document.getElementById('bot-name').value;
-        localStorage.setItem('ai_bot_name', name);
-        localStorage.setItem('ai_sys_prompt', document.getElementById('system-prompt').value);
-        localStorage.setItem('ai_api_key', document.getElementById('api-key').value.trim());
-        localStorage.setItem('ai_api_url', document.getElementById('api-url').value.trim());
-        localStorage.setItem('ai_api_model', document.getElementById('api-model').value.trim());
-        
-        document.getElementById('bot-name-display').textContent = name;
-        toggleSettings();
-    }
-
-    function typeWriter(element, text, speed = 15) {
-        let i = 0;
-        element.textContent = '';
-        return new Promise(resolve => {
-            function type() {
-                if (i < text.length) {
-                    element.textContent += text.charAt(i);
-                    i++;
-                    chatContainer.scrollTop = chatContainer.scrollHeight;
-                    setTimeout(type, speed);
-                } else {
-                    resolve();
-                }
-            }
-            type();
-        });
-    }
-
-    function appendMessage(text, isUser) {
-        const msgDiv = document.createElement('div');
-        msgDiv.className = `message ${isUser ? 'user-message' : 'ai-message'}`;
-        msgDiv.textContent = text;
-        chatContainer.appendChild(msgDiv);
-        chatContainer.scrollTop = chatContainer.scrollHeight;
-        return msgDiv;
-    }
-
-    function localBrain(query) {
-        const q = query.toLowerCase();
-        if (q.includes('привет') || q.includes('здравствуй')) return 'Привет! Я работаю прямо с GitHub Pages. Чем помочь?';
-        if (q.includes('как дела')) return 'Отлично! Серверы GitHub не подводят. Как твои дела?';
-        if (q.includes('кто ты')) return 'Я твой веб-ассистент. Вставь бесплатный API-ключ от OpenRouter в настройках, чтобы открыть доступ к полной мощности нейросетей!';
-        if (q.includes('время') || q.includes('час')) return 'Сейчас: ' + new Date().toLocaleTimeString();
-        return 'Записал: «' + query + '». Для умных ответов добавь API-ключ в меню ⚙️ Настройки.';
-    }
-
-    async function sendMessage() {
-        const text = userInput.value.trim();
-        if (!text) return;
-
-        userInput.value = '';
-        userInput.disabled = true;
-        sendBtn.disabled = true;
-
-        appendMessage(text, true);
-        const aiMsgDiv = appendMessage('Думаю...', false);
-
-        const apiKey = document.getElementById('api-key').value.trim();
-        const apiUrl = document.getElementById('api-url').value.trim();
-        const model = document.getElementById('api-model').value.trim();
-        const sysPrompt = document.getElementById('system-prompt').value.trim();
-
-        if (!apiKey) {
-            await new Promise(r => setTimeout(r, 400));
-            const reply = localBrain(text);
-            await typeWriter(aiMsgDiv, reply);
-            userInput.disabled = false;
-            sendBtn.disabled = false;
-            userInput.focus();
-            return;
-        }
-
-        chatHistory.push({ role: 'user', content: text });
-        const messagesPayload = [
-            { role: 'system', content: sysPrompt },
-            ...chatHistory.slice(-10)
-        ];
-
-        try {
-            const response = await fetch(apiUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-'Authorization': Bearer ${apiKey},
+    // 31-40: Учёба, работа и саморазвитие
+    { q: "Как заставить себя учиться?", a: "Используй метод Помодоро: 25 минут учёбы без отвлечений, затем 5 минут отдыха.", k: ["учиться", "учеба", "лень", "мотивация", "уроки"] },
+    { q: "Как всё успевать?", a: "Записывай задачи с вечера, выделяй 3 главных дела на день и убирай уведомления на телефоне во время работы.", k: ["успевать", "тайм менеджмент", "время", "продуктивность"] },
+    { q: "Как выучить английский язык?", a: "Учи по 10 новых слов в день, смотри сериалы с субтитрами и регулярно практикуй разговорную речь.", k: ["английский", "язык", "выучить", "иностранный"] },
+    { q: "Как побороть прокрастинацию?", a: "Договорись с собой поработать над задачей всего 5 минут. Обычно после старта втягиваешься.", k: ["прокрастинация", "откладываю", "не могу начать"] },
+    { q: "Кем стать в будущем?", a: "Присмотрись к сферам, где пересекаются твои интересы и востребованность: IT, инженерия, медицина, дизайн или аналитика.", k: ["профессия", "кем стать", "работа", "карьера"] },
+недели", "какое число", "дата"] },
+{ q: "Как вывести пятно от кофе?", a: "Промой свежий след прохладной водой, нанеси немного средства для мытья посуды или пищевой соды, а затем постирай.", k: ["пятно", "стирка", "одежда", "испачкал"] },
+{ q: "Как быстро убраться в комнате?", a: "Включи таймер на 15 минут, сначала собери мусор и вещи по местам, а затем протри пыль.", k: ["уборка", "убраться", "бардак", "порядок"] },
+{ q: "Какое домашнее животное завести?", a: "Если мало свободного времени — кошку или рыбок. Если любишь долгие прогулки — собаку.", k: ["животное", "питомец", "кошка", "собака"] },
+{ q: "В чём смысл жизни?", a: "В том, чтобы находить радость в мелочах, развиваться, любить близких и делать мир вокруг чуточку лучше!", k: ["смысл жизни", "философия", "зачем жить"] },
+{ q: "Ты умеешь считать?", a: "Конечно, но для сложных расчётов лучше использовать калькулятор — я больше по части общения!", k: ["считать", "математика", "сколько будет"] },
+{ q: "Ты умный?", a: "Я знаю ровно столько, сколько заложено в мою базу знаний. И с удовольствием делюсь этим с тобой!", k: ["умный", "интеллект", "глупый"] },
+{ q: "Пока", a: "До встречи! Было приятно пообщаться. Заходи ещё, если захочешь поболтать!", k: ["пока", "до свидания", "прощай", "увидимся", "спокойной ночи"] }
+];
+const chatBox = document.getElementById('chat-box');
+const userInput = document.getElementById('user-input');
+const sendBtn = document.getElementById('send-btn');
+const suggestionsBox = document.getElementById('suggestions');
+// Показываем 4 случайных или первых вопроса как быстрые кнопки-подсказки
+function renderSuggestions() {
+suggestionsBox.innerHTML = '';
+const sampleQuestions = [knowledgeBase[0], knowledgeBase[10], knowledgeBase[12], knowledgeBase[59]];
+sampleQuestions.forEach(item => {
+const btn = document.createElement('button');
+btn.className = 'chip';
+btn.textContent = item.q;
+btn.onclick = () => handleUserMessage(item.q);
+suggestionsBox.appendChild(btn);
+});
+}
+// Алгоритм поиска по базе
+function findBestAnswer(query) {
+const cleanQuery = query.toLowerCase().replace(/[^\wа-яё\s]/gi, '').trim();
+if (!cleanQuery) return "Пожалуйста, введите вопрос.";
+const queryWords = cleanQuery.split(/\s+/).filter(w => w.length > 1);
+let bestMatch = null;
+let maxScore = 0;
+knowledgeBase.forEach(item => {
+let score = 0;
+const targetText = (item.q + " " + item.k.join(" ")).toLowerCase();
+// Прямое вхождение фразы
+if (targetText.includes(cleanQuery)) score += 10;
+// Проверка точного совпадения ключевых слов
+item.k.forEach(keyword => {
+if (cleanQuery.includes(keyword.toLowerCase())) score += 5;
+});
+// Совпадение отдельных слов
+queryWords.forEach(word => {
+if (word.length > 2 && targetText.includes(word)) score += 2;
+});
+if (score > maxScore) {
+maxScore = score;
+bestMatch = item;
+}
+});
+if (bestMatch && maxScore >= 4) {
+return bestMatch.a;
+} else {
+return "Интересный вопрос! Пока у меня нет на него точного ответа в базе. Попробуй спросить про фильмы, еду, космос, учёбу или попроси рассказать шутку.";
+}
+}
+function addMessage(text, isUser) {
+const msg = document.createElement('div');
+msg.className = message ${isUser ? 'user-message' : 'bot-message'};
+msg.textContent = text;
+chatBox.appendChild(msg);
+chatBox.scrollTop = chatBox.scrollHeight;
+}
+function handleUserMessage(text = null) {
+const query = text || userInput.value.trim();
+if (!query) return;
+addMessage(query, true);
+if (!text) userInput.value = '';
+setTimeout(() => {
+const answer = findBestAnswer(query);
+addMessage(answer, false);
+}, 300);
+}
+sendBtn.addEventListener('click', () => handleUserMessage());
+userInput.addEventListener('keypress', (e) => {
+if (e.key === 'Enter') handleUserMessage();
+});
+renderSuggestions();'Authorization': Bearer ${apiKey},
 'HTTP-Referer': window.location.href,
 'X-Title': 'My GitHub AI Assistant'
 },
