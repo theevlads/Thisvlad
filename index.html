@@ -95,6 +95,7 @@ button.send-btn { background: var(--accent); color: #0f172a; border: none; paddi
 </div>
 </div>
 <script>
+  window.onerror = function(msg, url, line) { alert('Ошибка на строке ' + line + ': ' + msg); };
 var defaultSettings = { name: "ИИ-Друг", pin: "1234", userName: "" };
 var defaultKB = [
 { q: "привет здравствуй ку здарова хай салют добрый", a: "Привет! Как настроение? | Здарова! О чём поболтаем? | Привет-привет! Чем займёмся?" },
