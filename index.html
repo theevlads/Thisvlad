@@ -95,7 +95,6 @@ button.send-btn { background: var(--accent); color: #0f172a; border: none; paddi
 </div>
 </div>
 <script>
-  window.onerror = function(msg, url, line) { alert('Ошибка на строке ' + line + ': ' + msg); };
 var defaultSettings = { name: "ИИ-Друг", pin: "1234", userName: "" };
 var defaultKB = [
 { q: "привет здравствуй ку здарова хай салют добрый", a: "Привет! Как настроение? | Здарова! О чём поболтаем? | Привет-привет! Чем займёмся?" },
@@ -125,14 +124,17 @@ var defaultKB = [
 { q: "спасибо благодарю души выручил", a: "Всегда пожалуйста! Обращайся в любое время. | Рад был помочь!" },
 { q: "пока свидания спокойной ночи удачи", a: "Пока-пока! Заходи ещё поболтать! | До встречи!" }
 ];
+
 var settings = JSON.parse(localStorage.getItem('chat_settings')) || defaultSettings;
 var kb = JSON.parse(localStorage.getItem('chat_kb_v2')) || defaultKB;
-var unanswered = JSON.parse(localStorage.getItem('chat_unanswered')) || [];
+var unanswered = JSON.parse(localStorage.getItem('chat_unanswered')) || new Array();
+
 function saveData() {
 localStorage.setItem('chat_settings', JSON.stringify(settings));
 localStorage.setItem('chat_kb_v2', JSON.stringify(kb));
 localStorage.setItem('chat_unanswered', JSON.stringify(unanswered));
 }
+
 function addMessage(text, sender) {
 var box = document.getElementById('chat-box');
 var div = document.createElement('div');
@@ -141,6 +143,7 @@ div.innerText = text;
 box.appendChild(div);
 box.scrollTop = box.scrollHeight;
 }
+
 function typeWriterEffect(text) {
 var box = document.getElementById('chat-box');
 var div = document.createElement('div');
@@ -155,13 +158,50 @@ if (index >= text.length) {
 clearInterval(timer);
 div.textContent = text;
 }
-}, 40);
+}, 35);
 }
-function cleanText(str) { return str.toLowerCase().replace(/[^a-zа-яё0-9\s]/gi, '').trim(); }
+
+function cleanText(str) {
+var allowed = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюяabcdefghijklmnopqrstuvwxyz0123456789 ';
+var low = str.toLowerCase();
+var res = '';
+for (var i = 0; i < low.length; i++) {
+if (allowed.indexOf(low.charAt(i)) !== -1) res += low.charAt(i);
+}
+return res.trim();
+}
+
 function pickRandom(str) {
 var parts = str.split('|');
 return parts[Math.floor(Math.random() * parts.length)].trim();
 }
+
+function calcMath(raw) {
+var s = raw.replace(/,/g, '.').replace(/x/gi, '*').replace(/х/gi, '*').replace(/×/g, '*').replace(/:/g, '/');
+var allowed = '0123456789+-*/(). ';
+var expr = '';
+var hasOp = false;
+var hasDigit = false;
+for (var i = 0; i < s.length; i++) {
+var ch = s.charAt(i);
+if (allowed.indexOf(ch) !== -1) {
+expr += ch;
+if ('+-*/'.indexOf(ch) !== -1) hasOp = true;
+if ('0123456789'.indexOf(ch) !== -1) hasDigit = true;
+}
+}
+expr = expr.trim();
+if (expr.length >= 3 && hasOp && hasDigit) {
+try {
+var val = Function('return (' + expr + ')')();
+if (typeof val === 'number' && isFinite(val)) {
+return '🧮 Я посчитал: ' + expr + ' = ' + Number(val.toFixed(4));
+}
+} catch (e) {}
+}
+return null;
+}
+
 function generateReply(rawText) {
 var clean = cleanText(rawText);
 if (clean.indexOf('меня зовут ') === 0) {
@@ -179,29 +219,27 @@ return 'Сейчас ' + now.toLocaleTimeString('ru-RU', { hour: '2-digit', minu
 if (clean.indexOf('монетк') !== -1 || clean.indexOf('орел или решка') !== -1) {
 return Math.random() < 0.5 ? '🪙 Выпал Орёл!' : '🪙 Выпала Решка!';
 }
-var mathExpr = rawText.replace(/,/g, '.').replace(/x|х|×/gi, '*').replace(/:/g, '/').replace(/[^0-9+*.()\s-]/g, '').trim();
-if (mathExpr.length >= 3 && /\d/.test(mathExpr) && (mathExpr.indexOf('+') !== -1 || mathExpr.indexOf('-') !== -1 || mathExpr.indexOf('*') !== -1 || mathExpr.indexOf('/') !== -1)) {
-var res = Function('"use strict";return (' + mathExpr + ')')();
-if (typeof res === 'number' && isFinite(res)) {
-return '🧮 Я посчитал: ' + mathExpr + ' = ' + Number(res.toFixed(4));
-}
-} catch (e) {}
-}
-var words = clean.split(/\s+/);
+
+var mathAns = calcMath(rawText);
+if (mathAns) return mathAns;
+
+var words = clean.split(' ');
 var bestAnswer = null;
 var bestMatches = 0;
 for (var i = 0; i < kb.length; i++) {
-var itemWords = cleanText(kb[i].q).split(/\s+/);
+var itemWords = cleanText(kb[i].q).split(' ');
 var matches = 0;
 for (var j = 0; j < words.length; j++) {
-if (words[j].length > 1 && itemWords.indexOf(words[j]) !== -1) { matches++; }
+if (words[j].length > 1 && itemWords.indexOf(words[j]) !== -1) matches++;
 }
 if (matches > bestMatches) { bestMatches = matches; bestAnswer = kb[i].a; }
 }
 if (bestAnswer) return pickRandom(bestAnswer);
+
 if (unanswered.indexOf(rawText) === -1) { unanswered.push(rawText); saveData(); }
 return 'Интересная мысль! Зайди в «Администратор» (код ' + settings.pin + ') и научи меня, как лучше на это отвечать.';
 }
+
 function sendMessage() {
 var input = document.getElementById('user-input');
 var text = input.value.trim();
@@ -220,6 +258,7 @@ box.removeChild(typingDiv);
 typeWriterEffect(generateReply(text));
 }, 450);
 }
+
 function renderAdminLists() {
 var uList = document.getElementById('unanswered-list');
 uList.innerHTML = unanswered.length === 0 ? '<div style="color:#94a3b8; font-size:13px;">Новых вопросов пока нет</div>' : '';
@@ -233,6 +272,7 @@ for (var j = 0; j < kb.length; j++) {
 kList.innerHTML += '<div class="item-card"><div><b>Если:</b> ' + kb[j].q + '<br><b>Ответ:</b> ' + kb[j].a + '</div><button class="btn-small btn-del" onclick="delKB(' + j + ')">Удалить</button></div>';
 }
 }
+
 window.fillQuestion = function(idx) {
 document.getElementById('new-q').value = unanswered[idx];
 document.getElementById('new-a').focus();
@@ -242,8 +282,10 @@ renderAdminLists();
 };
 window.delUnanswered = function(idx) { unanswered.splice(idx, 1); saveData(); renderAdminLists(); };
 window.delKB = function(idx) { kb.splice(idx, 1); saveData(); renderAdminLists(); };
+
 document.getElementById('btn-send').onclick = sendMessage;
 document.getElementById('user-input').onkeypress = function(e) { if (e.key === 'Enter') sendMessage(); };
+
 document.getElementById('btn-admin').onclick = function() {
 document.getElementById('pin-input').value = '';
 document.getElementById('auth-modal').style.display = 'block';
@@ -251,6 +293,7 @@ document.getElementById('pin-input').focus();
 };
 document.getElementById('close-auth').onclick = function() { document.getElementById('auth-modal').style.display = 'none'; };
 document.getElementById('close-admin').onclick = function() { document.getElementById('admin-modal').style.display = 'none'; };
+
 function checkLogin() {
 if (document.getElementById('pin-input').value === settings.pin) {
 document.getElementById('auth-modal').style.display = 'none';
@@ -258,7 +301,7 @@ document.getElementById('set-name').value = settings.name;
 document.getElementById('set-pin').value = settings.pin;
 renderAdminLists();
 document.getElementById('admin-modal').style.display = 'block';
-} else { alert('Неверный код! По умолчанию: 1234'); }
+else { alert('Неверный код! По умолчанию: 1234'); }
 }
 document.getElementById('btn-login').onclick = checkLogin;
 document.getElementById('pin-input').onkeypress = function(e) { if (e.key === 'Enter') checkLogin(); };
@@ -291,6 +334,3 @@ alert('Загружено ' + kb.length + ' тем!');
 document.getElementById('ai-title').innerText = settings.name;
 var greet = settings.userName ? 'Привет, ' + settings.userName + '! ' : 'Привет! ';
 typeWriterEffect(greet + 'Я ' + settings.name + '. Напиши мне что-нибудь, попроси факт, подбрось монетку или реши со мной пример!');
-</script>
-</body>
-</html>
