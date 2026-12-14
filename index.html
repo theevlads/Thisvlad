@@ -1,91 +1,200 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Симулятор Нейросети XOR</title>
-    <style>
-        :root {
-            --bg: #0f172a;
-            --card: #1e293b;
-            --text: #f8fafc;
-            --accent: #38bdf8;
-            --success: #4ade80;
-            --danger: #f87171;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            margin: 0;
-            padding: 15px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        h1 { font-size: 22px; margin-bottom: 5px; color: var(--accent); text-align: center; }
-        p.subtitle { font-size: 13px; color: #94a3b8; margin-top: 0; margin-bottom: 15px; text-align: center; }
-        .container { display: flex; flex-direction: column; gap: 15px; max-width: 600px; width: 100%; }
-        .card { background: var(--card); padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3); }
-        h3 { margin-top: 0; font-size: 16px; }
-        .controls { display: flex; flex-direction: column; gap: 12px; }
-        .control-group { display: flex; flex-direction: column; gap: 6px; }
-        label { font-size: 14px; color: #cbd5e1; display: flex; justify-content: space-between; }
-        input[type="range"] { width: 100%; accent-color: var(--accent); height: 24px; }
-        .buttons { display: flex; gap: 10px; margin-top: 5px; }
-        button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
-        .btn-primary { background: var(--accent); color: #0f172a; }
-        .btn-danger { background: var(--danger); color: #0f172a; }
-        canvas { width: 100%; height: 160px; background: #0b1120; border-radius: 8px; display: block; }
-        table { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 14px; }
-        th, td { padding: 8px; text-align: center; border-bottom: 1px solid #334155; }
-        th { color: #94a3b8; font-weight: normal; }
-        .test-panel { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 12px; }
-        .toggle-btn { width: 55px; height: 55px; font-size: 22px; border-radius: 12px; background: #334155; color: white; border: 2px solid #475569; flex: none; }
-        .toggle-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
-        .result-box { padding: 12px 20px; background: #0b1120; border-radius: 12px; font-size: 20px; font-weight: bold; border: 2px solid #334155; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Умный ИИ-Ассистент</title>
+<style>
+:root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --accent: #38bdf8; --success: #4ade80; --danger: #f87171; --border: #334155; }
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh; }
+header { background: var(--card); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+header h1 { margin: 0; font-size: 18px; color: var(--accent); }
+.admin-btn { background: #334155; color: var(--text); border: 1px solid #475569; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; }
+.chat-box { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; max-width: 700px; width: 100%; margin: 0 auto; }
+.msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
+.msg.ai { background: var(--card); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--border); }
+.msg.user { background: var(--accent); color: #0f172a; align-self: flex-end; border-bottom-right-radius: 4px; font-weight: 500; }
+.input-area { background: var(--card); padding: 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: center; }
+.input-wrap { display: flex; gap: 8px; max-width: 700px; width: 100%; }
+input[type="text"], input[type="password"], textarea { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #0b1120; color: var(--text); font-size: 15px; outline: none; }
+button.send-btn { background: var(--accent); color: #0f172a; border: none; padding: 0 18px; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; }
+.modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); z-index: 100; padding: 15px; overflow-y: auto; }
+.modal-content { background: var(--card); max-width: 550px; margin: 20px auto; padding: 20px; border-radius: 14px; border: 1px solid var(--border); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+.modal-header h2 { margin: 0; font-size: 18px; color: var(--accent); }
+.close-btn { background: none; border: none; color: #94a3b8; font-size: 24px; cursor: pointer; }
+.section { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border); }
+.section h3 { margin: 0 0 10px 0; font-size: 15px; color: #cbd5e1; }
+.form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.btn-green { background: var(--success); color: #0f172a; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; }
+.item-card { background: #0b1120; padding: 10px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
+.btn-small { padding: 6px 10px; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; font-size: 12px; }
+.btn-del { background: var(--danger); color: #0f172a; }
+.btn-teach { background: var(--accent); color: #0f172a; }
+</style>
 </head>
 <body>
-    <h1>Нейросеть с нуля (XOR)</h1>
-    <p class="subtitle">Мобильная версия симулятора обучения</p>
-    <div class="container">
-        <div class="card">
-            <h3>Управление обучением</h3>
-            <div class="controls">
-                <div class="control-group">
-                    <label>Скорость обучения: <span id="lr-val">0.5</span></label>
-                    <input type="range" id="lr" min="0.05" max="2.0" step="0.05" value="0.5">
-                </div>
-                <div class="control-group">
-                    <label>Эпох за кадр: <span id="speed-val">50</span></label>
-                    <input type="range" id="speed" min="1" max="200" step="1" value="50">
-                </div>
-                <div class="buttons">
-                    <button class="btn-primary" id="toggle-train">Старт</button>
-                    <button class="btn-danger" id="reset-net">Сброс</button>
-                </div>
-            </div>
-            <h3 style="margin-top: 20px;">Ошибка (Loss): <span id="loss-display">0.5000</span></h3>
-            <p style="font-size: 12px; color: #94a3b8; margin-top: -8px;">Эпох: <span id="epoch-display">0</span></p>
-            <canvas id="lossChart"></canvas>
-        </div>
-        <div class="card">
-            <h3>Проверка ответов сети</h3>
-            <table>
-                <thead><tr><th>X1</th><th>X2</th><th>Цель</th><th>Ответ сети</th></tr></thead>
-                <tbody id="truth-table"></tbody>
-            </table>
-            <h3 style="margin-top: 20px; text-align: center;">Ручной тест (нажмите на 0 или 1)</h3>
-            <div class="test-panel">
-                <button class="toggle-btn" id="in1" onclick="toggleInput(0)">0</button>
-                <span style="font-size: 20px;">⊕</span>
-                <button class="toggle-btn" id="in2" onclick="toggleInput(1)">0</button>
-                <span style="font-size: 20px;">=</span>
-                <div class="result-box" id="manual-out">0.500</div>
-            </div>
-        </div>
-    </div>
+<header>
+<h1 id="ai-title">ИИ-Помощник</h1>
+<button class="admin-btn" onclick="openAuth()">🔒 Администратор</button>
+</header>
+<div class="chat-box" id="chat-box"></div>
+<div class="input-area">
+<div class="input-wrap">
+<input type="text" id="user-input" placeholder="Задайте вопрос ИИ..." onkeypress="if(event.key==='Enter') sendMessage()">
+<button class="send-btn" onclick="sendMessage()">➤</button>
+</div>
+</div>
+<div class="modal" id="auth-modal">
+<div class="modal-content" style="max-width: 340px; margin-top: 25vh;">
+<div class="modal-header">
+<h2>Вход для администратора</h2>
+<button class="close-btn" onclick="closeModals()">×</button>
+</div>
+<div class="form-group">
+<input type="password" id="pin-input" placeholder="Введите код (по умолч. 1234)" onkeypress="if(event.key==='Enter') checkPin()">
+<button class="btn-green" onclick="checkPin()">Войти</button>
+</div>
+</div>
+</div>
+<div class="modal" id="admin-modal">
+<div class="modal-content">
+<div class="modal-header">
+<h2>Панель администратора</h2>
+<button class="close-btn" onclick="closeModals()">×</button>
+</div>
+<div class="section">
+<h3>❓ Вопросы без ответа (нажмите «Ответить»)</h3>
+<div id="unanswered-list"></div>
+</div>
+<div class="section">
+<h3>🧠 Научить ИИ новому ответу</h3>
+<div class="form-group">
+<input type="text" id="new-q" placeholder="Вопрос или ключевые слова">
+<textarea id="new-a" rows="2" placeholder="Правильный ответ ИИ"></textarea>
+<button class="btn-green" onclick="addKnowledge()">Сохранить в базу знаний</button>
+</div>
+</div>
+<div class="section">
+<h3>⚙️ Настройки ИИ</h3>
+<div class="form-group">
+<label style="font-size: 12px; color: #94a3b8;">Имя ИИ:</label>
+<input type="text" id="set-name">
+<label style="font-size: 12px; color: #94a3b8;">Ответ, если ИИ не знает:</label>
+<input type="text" id="set-fallback">
+<label style="font-size: 12px; color: #94a3b8;">Новый код администратора:</label>
+<input type="text" id="set-pin">
+<button class="btn-green" style="background: var(--accent);" onclick="saveSettings()">Применить настройки</button>
+</div>
+</div>
+<div class="section" style="border: none; margin: 0; padding: 0;">
+<h3>📚 База знаний ИИ</h3>
+<div id="kb-list"></div>
+</div>
+</div>
+</div>
+<script>
+const defaultSettings = { name: "ИИ-Помощник", fallback: "Я пока не знаю ответа на этот вопрос. Зайдите в раздел «Администратор» и научите меня!", pin: "1234" };
+const defaultKB = [
+{ q: "привет здравствуй ку", a: "Привет! Чем я могу тебе помочь?" },
+{ q: "кто ты что ты умеешь", a: "Я обучаемый ИИ. Ты можешь задавать мне вопросы, а через панель администратора — обучать новым ответам!" },
+{ q: "как дела", a: "Отлично! Готов учиться и отвечать на твои вопросы." }
+];
+let settings = JSON.parse(localStorage.getItem('ai_settings')) || defaultSettings;
+let kb = JSON.parse(localStorage.getItem('ai_kb')) || defaultKB;
+let unanswered = JSON.parse(localStorage.getItem('ai_unanswered')) || [];
+function saveData() {
+localStorage.setItem('ai_settings', JSON.stringify(settings));
+localStorage.setItem('ai_kb', JSON.stringify(kb));
+localStorage.setItem('ai_unanswered', JSON.stringify(unanswered));
+}
+function addMessage(text, sender) {
+const box = document.getElementById('chat-box');
+const div = document.createElement('div');
+div.className = 'msg ' + sender;
+div.innerText = text;
+box.appendChild(div);
+box.scrollTop = box.scrollHeight;
+}
+function cleanText(str) { return str.toLowerCase().replace(/[^\wа-яё\s]/gi, '').trim(); }
+function findAnswer(question) {
+const qClean = cleanText(question);
+if (!qClean) return settings.fallback;
+const qWords = qClean.split(/\s+/);
+let bestMatch = null;
+let bestScore = 0;
+for (let item of kb) {
+const itemClean = cleanText(item.q);
+if (itemClean === qClean) return item.a;
+const itemWords = itemClean.split(/\s+/);
+let matches = 0;
+for (let w of qWords) { if (w.length > 1 && itemWords.includes(w)) matches++; }
+const score = matches / Math.max(qWords.length, 1);
+if (score > bestScore && score >= 0.4) { bestScore = score; bestMatch = item.a; }
+}
+return bestMatch;
+}
+function sendMessage() {
+const input = document.getElementById('user-input');
+const text = input.value.trim();
+if (!text) return;
+addMessage(text, 'user');
+input.value = '';
+setTimeout(() => {
+const answer = findAnswer(text);
+if (answer) { addMessage(answer, 'ai'); }
+else {
+addMessage(settings.fallback, 'ai');
+if (!unanswered.includes(text)) { unanswered.push(text); saveData(); }
+}
+}, 300);
+}
+function openAuth() {
+document.getElementById('pin-input').value = '';
+document.getElementById('auth-modal').style.display = 'block';
+document.getElementById('pin-input').focus();
+}
+function closeModals() {
+document.getElementById('auth-modal').style.display = 'none';
+document.getElementById('admin-modal').style.display = 'none';
+}
+function checkPin() {
+if (document.getElementById('pin-input').value === settings.pin) { closeModals(); openAdminPanel(); }
+else { alert('Неверный код доступа!'); }
+}
+function openAdminPanel() {
+document.getElementById('set-name').value = settings.name;
+document.getElementById('set-fallback').value = settings.fallback;
+document.getElementById('set-pin').value = settings.pin;
+renderAdminLists();
+document.getElementById('admin-modal').style.display = 'block';
+}
+function renderAdminLists() {
+const uList = document.getElementById('unanswered-list');
+uList.innerHTML = unanswered.length === 0 ? 'Новых вопросов пока нет' : '';
+unanswered.forEach((q, idx) => {
+uList.innerHTML += '<div class="item-card"><span>' + q + '</span><div><button class="btn-small btn-teach" onclick="fillQuestion(' + idx + ')">Ответить</button> <button class="btn-small btn-del" onclick="delUnanswered(' + idx + ')">✕</button></div></div>';
+});
+const kList = document.getElementById('kb-list');
+kList.innerHTML = '';
+kb.forEach((item, idx) => {
+kList.innerHTML += '<div class="item-card"><div><b>В:</b> ' + item.q + '<br><b>О:</b> ' + item.a + '</div><button class="btn-small btn-del" onclick="delKB(' + idx + ')">Удалить</button></div>';
+});
+}
+function fillQuestion(idx) {
+document.getElementById('new-q').value = unanswered[idx];
+document.getElementById('new-a').focus();
+unanswered.splice(idx, 1);
+saveData();
+renderAdminLists();
+}
+function delUnanswered(idx) { unanswered.splice(idx, 1); saveData(); renderAdminLists(); }
+function addKnowledge() {
+const q = document.getElementById('new-q').value.trim();
+const a = document.getElementById('new-a').value.trim();
+if (!q || !a) return alert('Заполните оба поля!');
+kb.push({ q: q, a: a });
     <script>
         const sigmoid = x => 1 / (1 + Math.exp(-x));
         const dSigmoid = y => y * (1 - y);
@@ -225,4 +334,5 @@
     </script>
 </body>
 </html>
+
 
