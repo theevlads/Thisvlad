@@ -228,3 +228,140 @@ setTimeout(() => addBot(findAns(t)), 250);
 }
 document.getElementById('send-btn').onclick = () => send();
 inp.onkeypress = (e) => { if (e.key === 'Enter') send(); };
+<script>
+const baseQA = [
+  { q: "Привет", a: "Привет! Рад тебя видеть. Чем займёмся?", k: ["привет", "здравствуй", "хай", "ку"] },
+  { q: "Как дела?", a: "Всё отлично! Готов отвечать и рисовать картинки.", k: ["как дела", "как ты", "как жизнь"] },
+  { q: "Кто ты?", a: "Я твой AI-ассистент на GitHub Pages.", k: ["кто ты", "что ты", "бот"] },
+  { q: "Расскажи шутку", a: "Программист ставит на тумбочку два стакана: один с водой — на случай, если захочет пить, второй пустой — на случай, если не захочет.", k: ["шутка", "анекдот", "пошути"] },
+  { q: "Расскажи интересный факт", a: "У осьминога три сердца, девять мозгов и голубая кровь!", k: ["факт", "интересное", "удиви"] },
+  { q: "Что ты умеешь?", a: "Отвечаю на вопросы, говорю голосом, запоминаю новые фразы (в ⚙️ Настройках) и рисую по команде «Нарисуй...»!", k: ["что умеешь", "возможности"] },
+  { q: "Спасибо", a: "Всегда пожалуйста!", k: ["спасибо", "благодарю"] },
+  { q: "Пока", a: "До встречи! Заходи ещё!", k: ["пока", "до свидания"] }
+];
+const customQA = JSON.parse(localStorage.getItem('ai_custom_qa') || '[]');
+let kb = [...baseQA, ...customQA];
+
+const chat = document.getElementById('chat');
+const inp = document.getElementById('inp');
+const drawer = document.getElementById('drawer');
+const overlay = document.getElementById('overlay');
+
+const setMenu = (s) => { drawer.classList.toggle('open', s); overlay.classList.toggle('show', s); };
+document.getElementById('open-menu').onclick = () => setMenu(true);
+document.getElementById('close-menu').onclick = () => setMenu(false);
+overlay.onclick = () => setMenu(false);
+
+const themeTxt = document.getElementById('theme-txt');
+if (localStorage.getItem('ai_dark') === '1') { document.body.classList.add('dark'); themeTxt.textContent = '🌙 Тёмная'; }
+document.getElementById('theme-btn').onclick = () => {
+  const d = document.body.classList.toggle('dark');
+  themeTxt.textContent = d ? '🌙 Тёмная' : '☀️ Светлая';
+  localStorage.setItem('ai_dark', d ? '1' : '0');
+};
+
+let voiceOn = false;
+const voiceTxt = document.getElementById('voice-txt');
+document.getElementById('voice-btn').onclick = () => {
+  voiceOn = !voiceOn;
+  voiceTxt.textContent = voiceOn ? '🔊 Вкл' : '🔇 Выкл';
+  if (!voiceOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+};
+function speak(t) {
+  if (!voiceOn || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = 'ru-RU';
+  window.speechSynthesis.speak(u);
+}
+
+document.getElementById('clear-btn').onclick = () => { chat.innerHTML = ''; addBot('Чат очищен.'); setMenu(false); };
+
+document.getElementById('add-qa').onclick = () => {
+  const q = document.getElementById('q-in').value.trim();
+  const a = document.getElementById('a-in').value.trim();
+  const kRaw = document.getElementById('k-in').value.trim();
+  if (!q || !a) return alert('Заполните вопрос и ответ!');
+  const k = kRaw ? kRaw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean) : [q.toLowerCase()];
+  const item = { q, a, k };
+  customQA.push(item); kb.push(item);
+  localStorage.setItem('ai_custom_qa', JSON.stringify(customQA));
+  document.getElementById('q-in').value = ''; document.getElementById('a-in').value = ''; document.getElementById('k-in').value = '';
+  setMenu(false);
+  addBot(`Запомнил: «${q}»`);
+};
+
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+const micBtn = document.getElementById('mic-btn');
+if (SpeechRec) {
+  const rec = new SpeechRec();
+  rec.lang = 'ru-RU';
+  micBtn.onclick = () => micBtn.classList.contains('rec') ? rec.stop() : rec.start();
+  rec.onstart = () => micBtn.classList.add('rec');
+  rec.onresult = (e) => { inp.value = e.results[0][0].transcript; send(); };
+  rec.onend = () => micBtn.classList.remove('rec');
+} else { micBtn.style.display = 'none'; }
+
+["Нарисуй неоновый город", "Расскажи шутку", "Расскажи интересный факт", "Что ты умеешь?"].forEach(txt => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.textContent = txt;
+  b.onclick = () => send(txt);
+  document.getElementById('chips').appendChild(b);
+});
+
+function addUser(t) {
+  const r = document.createElement('div'); r.className = 'row user';
+  r.innerHTML = `<div class="bubble"></div>`; r.querySelector('.bubble').textContent = t;
+  chat.appendChild(r); chat.scrollTop = chat.scrollHeight;
+}
+function addBot(t) {
+  const r = document.createElement('div'); r.className = 'row bot';
+  r.innerHTML = `<div class="bubble"></div>`; r.querySelector('.bubble').textContent = t;
+  chat.appendChild(r); chat.scrollTop = chat.scrollHeight;
+  speak(t);
+}
+function drawImg(prompt) {
+  const r = document.createElement('div'); r.className = 'row bot';
+  r.innerHTML = `<div class="bubble">Рисую: <b>${prompt}</b>... ⏳</div>`;
+  const b = r.querySelector('.bubble');
+  chat.appendChild(r); chat.scrollTop = chat.scrollHeight;
+  const img = document.createElement('img');
+  img.className = 'gen-img';
+  img.src = `https://pollinations.ai{encodeURIComponent(prompt)}?width=512&height=512&seed=${Math.floor(Math.random()*99999)}&nologo=true`;
+  img.onload = () => { b.innerHTML = `Готово: <b>${prompt}</b>`; b.appendChild(img); chat.scrollTop = chat.scrollHeight; };
+  img.onerror = () => { b.textContent = 'Ошибка загрузки картинки. Попробуй ещё раз.'; };
+}
+
+function findAns(q) {
+  const clean = q.toLowerCase().replace(/[^\wа-яё\s]/gi, '').trim();
+  const words = clean.split(/\s+/).filter(w => w.length > 1);
+  let best = null, max = 0;
+  kb.forEach(item => {
+    let s = 0;
+    const target = (item.q + ' ' + item.k.join(' ')).toLowerCase();
+    if (target.includes(clean)) s += 10;
+    item.k.forEach(kw => { if (clean.includes(kw.toLowerCase())) s += 5; });
+    words.forEach(w => { if (w.length > 2 && target.includes(w)) s += 2; });
+    if (s > max) { max = s; best = item; }
+  });
+  return (best && max >= 4) ? best.a : "Пока не знаю ответа. Нажми ⚙️ Настройки вверху, чтобы научить меня!";
+}
+
+function send(preset = null) {
+  const t = preset || inp.value.trim();
+  if (!t) return;
+  addUser(t);
+  if (!preset) inp.value = '';
+  if (t.toLowerCase().startsWith('нарисуй') || t.toLowerCase().startsWith('картинка')) {
+    const p = t.replace(/^(нарисуй|картинка)\s*/i, '').trim() || 'пейзаж';
+    setTimeout(() => drawImg(p), 200);
+    return;
+  }
+  setTimeout(() => addBot(findAns(t)), 250);
+}
+
+document.getElementById('send-btn').onclick = () => send();
+inp.onkeypress = (e) => { if (e.key === 'Enter') send(); };
+</script>
+</body>
+</html>
