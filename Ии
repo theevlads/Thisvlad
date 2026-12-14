@@ -3,93 +3,221 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Ассистент (Текст + Картинки + Голос)</title>
+    <title>AI Ассистент</title>
     <style>
         :root {
-            --bg: #f0f2f5;
+            --bg: #eef2f6;
             --chat-bg: #ffffff;
-            --primary: #0084ff;
-            --bot-msg: #e4e6eb;
-            --text: #050505;
+            --header-bg: linear-gradient(135deg, #007bff, #0056d2);
+            --bot-msg: #f1f3f5;
+            --text: #1a1a1a;
+            --subtext: #6c757d;
+            --border: #e0e0e0;
+            --menu-bg: #ffffff;
+            --chip-bg: #e7f1ff;
+            --chip-text: #0066cc;
         }
+        body.dark {
+            --bg: #121212;
+            --chat-bg: #1e1e24;
+            --header-bg: linear-gradient(135deg, #1f2937, #111827);
+            --bot-msg: #2b2b36;
+            --text: #f3f4f6;
+            --subtext: #9ca3af;
+            --border: #333340;
+            --menu-bg: #25252e;
+            --chip-bg: #2c3545;
+            --chip-text: #60a5fa;
+        }
+        * { box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: var(--bg);
+            color: var(--text);
             margin: 0;
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
+            transition: background 0.3s;
         }
         .chat-container {
             width: 100%;
             max-width: 500px;
-            height: 92vh;
+            height: 94vh;
             background: var(--chat-bg);
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
             display: flex;
             flex-direction: column;
             overflow: hidden;
             position: relative;
         }
+        /* Улучшенная шапка */
         .chat-header {
-            background: var(--primary);
+            background: var(--header-bg);
             color: white;
             padding: 12px 16px;
-            font-weight: bold;
-            font-size: 17px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            z-index: 10;
         }
-        .header-btns {
+        .bot-profile {
             display: flex;
-            gap: 8px;
+            align-items: center;
+            gap: 10px;
         }
-        .icon-btn {
-            background: rgba(255, 255, 255, 0.2);
+        .avatar {
+            width: 38px;
+            height: 38px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .bot-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .bot-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .bot-status {
+            font-size: 12px;
+            color: #a7f3d0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .menu-btn {
+            background: rgba(255, 255, 255, 0.18);
             border: none;
             color: white;
-            border-radius: 8px;
-            padding: 6px 10px;
-            font-size: 15px;
+            border-radius: 10px;
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
             cursor: pointer;
-            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
         }
-        .icon-btn:hover { background: rgba(255, 255, 255, 0.35); }
-        
-        .teach-panel {
-            display: none;
-            background: #f8f9fa;
-            padding: 12px 16px;
-            border-bottom: 1px solid #ddd;
+        .menu-btn:hover { background: rgba(255, 255, 255, 0.3); }
+
+        /* Выдвижное меню (Sidebar) */
+        .menu-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 20;
+        }
+        .menu-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .side-menu {
+            position: absolute;
+            top: 0;
+            right: -300px;
+            width: 280px;
+            height: 100%;
+            background: var(--menu-bg);
+            color: var(--text);
+            box-shadow: -4px 0 20px rgba(0,0,0,0.2);
+            transition: right 0.3s ease;
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            overflow-y: auto;
+        }
+        .side-menu.open { right: 0; }
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 14px;
+            font-weight: bold;
+            font-size: 17px;
+        }
+        .close-menu {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 22px;
+            cursor: pointer;
+        }
+        .menu-section {
+            margin-bottom: 18px;
+        }
+        .menu-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--subtext);
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        .menu-item-btn {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border);
+            background: var(--chat-bg);
+            color: var(--text);
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+        }
+        .menu-item-btn:hover { border-color: #007bff; }
+        .teach-form {
+            display: flex;
             flex-direction: column;
             gap: 8px;
         }
-        .teach-panel.open { display: flex; }
-        .teach-panel input {
+        .teach-form input {
+            width: 100%;
+            padding: 9px 12px;
             border-radius: 8px;
-            padding: 8px 12px;
-            font-size: 14px;
-            border: 1px solid #ccc;
-        }
-        .teach-actions {
-            display: flex;
-            gap: 8px;
-        }
-        .teach-actions button {
-            flex: 1;
-            padding: 8px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
+            border: 1px solid var(--border);
+            background: var(--chat-bg);
+            color: var(--text);
             font-size: 13px;
         }
-        .btn-save { background: #28a745; color: white; }
-        .btn-export { background: #6c757d; color: white; }
+        .btn-primary {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
 
+        /* Окно чата */
         .chat-box {
             flex: 1;
             padding: 16px;
@@ -102,12 +230,12 @@
             max-width: 82%;
             padding: 10px 14px;
             border-radius: 18px;
-            line-height: 1.4;
+            line-height: 1.45;
             font-size: 15px;
             word-wrap: break-word;
         }
         .user-message {
-            background: var(--primary);
+            background: #007bff;
             color: white;
             align-self: flex-end;
             border-bottom-right-radius: 4px;
@@ -120,23 +248,21 @@
         }
         .generated-img {
             width: 100%;
-            max-width: 300px;
+            max-width: 280px;
             border-radius: 12px;
             margin-top: 8px;
             display: block;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
         }
         .suggestions {
             display: flex;
             gap: 6px;
-            padding: 8px 16px;
+            padding: 8px 14px;
             overflow-x: auto;
-            background: #fafafa;
-            border-top: 1px solid #eee;
+            border-top: 1px solid var(--border);
         }
         .chip {
-            background: #e7f3ff;
-            color: var(--primary);
+            background: var(--chip-bg);
+            color: var(--chip-text);
             border: none;
             padding: 6px 12px;
             border-radius: 16px;
@@ -144,27 +270,27 @@
             cursor: pointer;
             white-space: nowrap;
         }
-        .chip:hover { background: #dbeaff; }
         .input-area {
             display: flex;
             padding: 10px 12px;
-            border-top: 1px solid #ddd;
-            background: white;
-            gap: 6px;
+            border-top: 1px solid var(--border);
+            gap: 8px;
             align-items: center;
         }
         input#user-input {
             flex: 1;
-            border: 1px solid #ccc;
+            border: 1px solid var(--border);
+            background: var(--chat-bg);
+            color: var(--text);
             border-radius: 20px;
             padding: 10px 14px;
             font-size: 15px;
             outline: none;
         }
-        input#user-input:focus { border-color: var(--primary); }
+        input#user-input:focus { border-color: #007bff; }
         button#mic-btn {
-            background: #f0f2f5;
-            color: #333;
+            background: var(--bot-msg);
+            color: var(--text);
             border: none;
             border-radius: 50%;
             width: 40px;
@@ -176,7 +302,7 @@
             justify-content: center;
         }
         button#mic-btn.recording {
-            background: #ff4d4f;
+            background: #ef4444;
             color: white;
             animation: pulse 1s infinite;
         }
@@ -186,142 +312,49 @@
             100% { transform: scale(1); }
         }
         button#send-btn {
-            background: var(--primary);
+            background: #007bff;
             color: white;
             border: none;
-            border-radius: 20px;
-            padding: 10px 16px;
-            font-weight: bold;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 16px;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
-        button#send-btn:hover { opacity: 0.9; }
     </style>
 </head>
 <body>
 
 <div class="chat-container">
+    <!-- Шапка -->
     <div class="chat-header">
-        <span>Виртуальный ассистент</span>
-        <div class="header-btns">
-            <button class="icon-btn" id="voice-toggle" title="Озвучка ответов">🔇</button>
-            <button class="icon-btn" id="teach-toggle" title="Обучить ассистента">➕</button>
+        <div class="bot-profile">
+            <div class="avatar">🤖</div>
+            <div class="bot-info">
+                <span class="bot-name">AI Ассистент</span>
+                <span class="bot-status">● В сети</span>
+            </div>
         </div>
+        <button class="menu-btn" id="open-menu" title="Меню">☰</button>
     </div>
 
-    <div class="teach-panel" id="teach-panel">
-        <input type="text" id="new-q" placeholder="Вопрос">
-        <input type="text" id="new-a" placeholder="Ответ">
-        <input type="text" id="new-k" placeholder="Ключевые слова через запятую">
-        <div class="teach-actions">
-            <button class="btn-save" id="save-qa-btn">Сохранить в память</button>
-            <button class="btn-export" id="export-qa-btn">Скопировать базу</button>
-        </div>
-    </div>
+    <!-- Затемнение фона при открытом меню -->
+    <div class="menu-overlay" id="menu-overlay"></div>
 
-    <div class="chat-box" id="chat-box">
-        <div class="message bot-message">Привет! Теперь я умею рисовать! Напиши <b>«Нарисуй кота в космосе»</b> или <b>«Создай видео про закат»</b>, а также задавай любые вопросы.</div>
-    </div>
-    
-    <div class="suggestions" id="suggestions"></div>
-    
-    <div class="input-area">
-        <button id="mic-btn" title="Голосовой ввод">🎤</button>
-        <input type="text" id="user-input" placeholder="Спроси или напиши «Нарисуй...»" autocomplete="off">
-        <button id="send-btn">➤</button>
-    </div>
-</div>
-
-<script>
-const defaultKnowledgeBase = [
-    { q: "Привет", a: "Привет! Рад тебя видеть. О чём поболтаем или что нарисовать?", k: ["привет", "здравствуй", "хай", "ку", "добрый день"] },
-    { q: "Как дела?", a: "У меня всё отлично! Готов отвечать на вопросы и рисовать картинки.", k: ["как дела", "как ты", "как жизнь"] },
-    { q: "Кто ты?", a: "Я мультимодальный виртуальный ассистент на GitHub Pages.", k: ["кто ты", "что ты", "ты бот"] },
-    { q: "Расскажи шутку", a: "Программист ставит на тумбочку два стакана: один с водой — на случай, если захочет пить, а второй пустой — на случай, если не захочет.", k: ["шутка", "анекдот", "рассмеши", "пошути"] },
-    { q: "Расскажи интересный факт", a: "Осьминоги имеют три сердца, девять мозгов и голубую кровь!", k: ["факт", "интересное", "удиви"] },
-    { q: "Что ты умеешь?", a: "Я отвечаю на вопросы, говорю голосом, запоминаю новые фразы (кнопка ➕) и рисую картинки по команде «Нарисуй...»!", k: ["что умеешь", "возможности", "функции"] },
-    { q: "Спасибо", a: "Всегда пожалуйста! Обращайся в любое время.", k: ["спасибо", "благодарю", "сяп"] },
-    { q: "Пока", a: "До встречи! Заходи ещё!", k: ["пока", "до свидания", "прощай", "увидимся"] }
-    // Сюда вы можете вставить остальные 92 вопроса из прошлого кода
-];
-
-const savedCustomQA = JSON.parse(localStorage.getItem('customKnowledgeBase') || '[]');
-let knowledgeBase = [...defaultKnowledgeBase, ...savedCustomQA];
-
-const chatBox = document.getElementById('chat-box');
-const userInput = document.getElementById('user-input');
-const sendBtn = document.getElementById('send-btn');
-const micBtn = document.getElementById('mic-btn');
-const voiceToggle = document.getElementById('voice-toggle');
-const teachToggle = document.getElementById('teach-toggle');
-const teachPanel = document.getElementById('teach-panel');
-const suggestionsBox = document.getElementById('suggestions');
-
-let isVoiceEnabled = false;
-
-voiceToggle.addEventListener('click', () => {
-    isVoiceEnabled = !isVoiceEnabled;
-    voiceToggle.textContent = isVoiceEnabled ? '🔊' : '🔇';
-    if (!isVoiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
-});
-
-function speakText(text) {
-    if (!isVoiceEnabled || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'ru-RU';
-    utterance.rate = 1.05;
-    window.speechSynthesis.speak(utterance);
-}
-
-// Голосовой ввод
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (SpeechRecognition) {
-    const recognition = new SpeechRecognition();
-    recognition.lang = 'ru-RU';
-    recognition.interimResults = false;
-
-    micBtn.addEventListener('click', () => {
-        micBtn.classList.contains('recording') ? recognition.stop() : recognition.start();
-    });
-if (cleanQuery.includes(keyword.toLowerCase())) score += 5;
-});
-queryWords.forEach(word => {
-if (word.length > 2 && targetText.includes(word)) score += 2;
-});
-if (score > maxScore) {
-maxScore = score;
-bestMatch = item;
-}
-});
-if (bestMatch && maxScore >= 4) return bestMatch.a;
-return "Пока я не знаю ответа. Нажми ➕, чтобы научить меня, или попроси «Нарисуй...»!";
-}
-function addUserMessage(text) {
-const msg = document.createElement('div');
-msg.className = 'message user-message';
-msg.textContent = text;
-chatBox.appendChild(msg);
-chatBox.scrollTop = chatBox.scrollHeight;
-}
-function handleUserMessage(text = null) {
-const query = text || userInput.value.trim();
-if (!query) return;
-addUserMessage(query);
-if (!text) userInput.value = '';
-const lower = query.toLowerCase();
-// Проверка на запрос картинки
+    <!-- Выдвижное меню -->
 if (lower.startsWith('нарисуй') || lower.startsWith('картинка') || lower.startsWith('сгенерируй картинку') || lower.startsWith('изобрази')) {
 const prompt = query.replace(/^(нарисуй|картинка|сгенерируй картинку|изобрази)\s*/i, '').trim() || 'красивый пейзаж';
 setTimeout(() => generateImage(prompt), 300);
 return;
 }
-// Проверка на запрос видео
 if (lower.startsWith('создай видео') || lower.startsWith('сделай видео') || lower.startsWith('видео')) {
 const prompt = query.replace(/^(создай видео|сделай видео|видео)\s*(про|о)?\s*/i, '').trim() || 'Космос';
 setTimeout(() => generateMiniVideo(prompt), 300);
 return;
 }
-// Обычный текстовый ответ
 setTimeout(() => {
 const answer = findBestAnswer(query);
 typeBotMessage(answer);
@@ -332,3 +365,4 @@ userInput.addEventListener('keypress', (e) => {
 if (e.key === 'Enter') handleUserMessage();
 });
 renderSuggestions();
+
