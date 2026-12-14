@@ -3,31 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Умный ИИ-Ассистент</title>
+<title>Умный ИИ-Собеседник</title>
 <style>
 :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --accent: #38bdf8; --success: #4ade80; --danger: #f87171; --border: #334155; }
 * { box-sizing: border-box; }
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh; }
 header { background: var(--card); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
 header h1 { margin: 0; font-size: 18px; color: var(--accent); }
-.admin-btn { background: #334155; color: var(--text); border: 1px solid #475569; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; }
+.admin-btn { background: #334155; color: var(--text); border: 1px solid #475569; padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
 .chat-box { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; max-width: 700px; width: 100%; margin: 0 auto; }
 .msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
 .msg.ai { background: var(--card); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--border); }
 .msg.user { background: var(--accent); color: #0f172a; align-self: flex-end; border-bottom-right-radius: 4px; font-weight: 500; }
-.input-area { background: var(--card); padding: 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: center; }
+.input-area { background: var(--card); padding: 12px; border-top: 1px solid var(--border); display: flex; justify-content: center; }
 .input-wrap { display: flex; gap: 8px; max-width: 700px; width: 100%; }
 input[type="text"], input[type="password"], textarea { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #0b1120; color: var(--text); font-size: 15px; outline: none; }
-button.send-btn { background: var(--accent); color: #0f172a; border: none; padding: 0 18px; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; }
-.modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); z-index: 100; padding: 15px; overflow-y: auto; }
+button.send-btn { background: var(--accent); color: #0f172a; border: none; padding: 0 20px; border-radius: 10px; font-weight: bold; font-size: 16px; cursor: pointer; }
+.modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); z-index: 100; padding: 15px; overflow-y: auto; }
 .modal-content { background: var(--card); max-width: 550px; margin: 20px auto; padding: 20px; border-radius: 14px; border: 1px solid var(--border); }
 .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
 .modal-header h2 { margin: 0; font-size: 18px; color: var(--accent); }
-.close-btn { background: none; border: none; color: #94a3b8; font-size: 24px; cursor: pointer; }
-.section { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border); }
+.close-btn { background: none; border: none; color: #94a3b8; font-size: 26px; cursor: pointer; }
+.section { margin-bottom: 18px; padding-bottom: 15px; border-bottom: 1px solid var(--border); }
 .section h3 { margin: 0 0 10px 0; font-size: 15px; color: #cbd5e1; }
 .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-.btn-green { background: var(--success); color: #0f172a; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; }
+.btn-green { background: var(--success); color: #0f172a; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; font-size: 14px; }
 .item-card { background: #0b1120; padding: 10px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
 .btn-small { padding: 6px 10px; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; font-size: 12px; }
 .btn-del { background: var(--danger); color: #0f172a; }
@@ -35,304 +35,266 @@ button.send-btn { background: var(--accent); color: #0f172a; border: none; paddi
 </style>
 </head>
 <body>
+
 <header>
-<h1 id="ai-title">ИИ-Помощник</h1>
-<button class="admin-btn" onclick="openAuth()">🔒 Администратор</button>
+<h1 id="ai-title">ИИ-Друг</h1>
+<button class="admin-btn" id="btn-admin">🔒 Администратор</button>
 </header>
+
 <div class="chat-box" id="chat-box"></div>
+
 <div class="input-area">
 <div class="input-wrap">
-<input type="text" id="user-input" placeholder="Задайте вопрос ИИ..." onkeypress="if(event.key==='Enter') sendMessage()">
-<button class="send-btn" onclick="sendMessage()">➤</button>
+<input type="text" id="user-input" placeholder="Напиши сообщение...">
+<button class="send-btn" id="btn-send">➤</button>
 </div>
 </div>
+
 <div class="modal" id="auth-modal">
 <div class="modal-content" style="max-width: 340px; margin-top: 25vh;">
 <div class="modal-header">
 <h2>Вход для администратора</h2>
-<button class="close-btn" onclick="closeModals()">×</button>
+<button class="close-btn" id="close-auth">×</button>
 </div>
 <div class="form-group">
-<input type="password" id="pin-input" placeholder="Введите код (по умолч. 1234)" onkeypress="if(event.key==='Enter') checkPin()">
-<button class="btn-green" onclick="checkPin()">Войти</button>
+<input type="password" id="pin-input" placeholder="Код (по умолч. 1234)">
+<button class="btn-green" id="btn-login">Войти</button>
 </div>
 </div>
 </div>
+
 <div class="modal" id="admin-modal">
 <div class="modal-content">
 <div class="modal-header">
 <h2>Панель администратора</h2>
-<button class="close-btn" onclick="closeModals()">×</button>
+<button class="close-btn" id="close-admin">×</button>
 </div>
+
 <div class="section">
-<h3>❓ Вопросы без ответа (нажмите «Ответить»)</h3>
+<h3>❓ Вопросы, которые ИИ не понял</h3>
 <div id="unanswered-list"></div>
 </div>
+
 <div class="section">
 <h3>🧠 Научить ИИ новому ответу</h3>
 <div class="form-group">
-<input type="text" id="new-q" placeholder="Вопрос или ключевые слова">
-<textarea id="new-a" rows="2" placeholder="Правильный ответ ИИ"></textarea>
-<button class="btn-green" onclick="addKnowledge()">Сохранить в базу знаний</button>
+<input type="text" id="new-q" placeholder="Если пользователь напишет (слова)...">
+<textarea id="new-a" rows="2" placeholder="То ИИ ответит..."></textarea>
+<button class="btn-green" id="btn-add-kb">Сохранить ответ</button>
 </div>
 </div>
+
 <div class="section">
 <h3>⚙️ Настройки ИИ</h3>
 <div class="form-group">
 <label style="font-size: 12px; color: #94a3b8;">Имя ИИ:</label>
 <input type="text" id="set-name">
-<label style="font-size: 12px; color: #94a3b8;">Ответ, если ИИ не знает:</label>
-<input type="text" id="set-fallback">
 <label style="font-size: 12px; color: #94a3b8;">Новый код администратора:</label>
 <input type="text" id="set-pin">
-<button class="btn-green" style="background: var(--accent);" onclick="saveSettings()">Применить настройки</button>
+<button class="btn-green" style="background: var(--accent);" id="btn-save-set">Сохранить настройки</button>
 </div>
 </div>
+
 <div class="section" style="border: none; margin: 0; padding: 0;">
-<h3>📚 База знаний ИИ</h3>
+<h3>📚 База фраз ИИ</h3>
 <div id="kb-list"></div>
 </div>
 </div>
 </div>
+
 <script>
-const defaultSettings = { name: "ИИ-Помощник", fallback: "Я пока не знаю ответа на этот вопрос. Зайдите в раздел «Администратор» и научите меня!", pin: "1234" };
-const defaultKB = [
-{ q: "привет здравствуй ку", a: "Привет! Чем я могу тебе помочь?" },
-{ q: "кто ты что ты умеешь", a: "Я обучаемый ИИ. Ты можешь задавать мне вопросы, а через панель администратора — обучать новым ответам!" },
-{ q: "как дела", a: "Отлично! Готов учиться и отвечать на твои вопросы." }
+var defaultSettings = { name: "ИИ-Друг", pin: "1234", userName: "" };
+
+var defaultKB = [
+{ q: "привет здравствуй ку здарова хай", a: "Привет! Как твои дела? О чём поболтаем?" },
+{ q: "как дела настроение жизнь сам", a: "У меня всё супер, процессоры греются в меру! А у тебя как день проходит?" },
+{ q: "что делаешь занят", a: "Болтаю с тобой и жду новых интересных вопросов!" },
+{ q: "кто ты что умеешь", a: "Я твой личный ИИ-собеседник. Могу поболтать, пошутить, подсказать время, а через кнопку «Администратор» ты можешь научить меня любым новым фразам!" },
+{ q: "анекдот шутка рассмеши", a: "Программист ставит на тумбочку два стакана: один с водой — на случай, если захочет пить, а второй пустой — на случай, если не захочет." },
+{ q: "погода на улице", a: "Я сижу внутри телефона и в окно не смотрю, но надеюсь, там отличная погода!" },
+{ q: "спасибо благодарю от души", a: "Всегда пожалуйста! Обращайся в любое время." },
+{ q: "пока до свидания спокойной ночи", a: "Пока-пока! Если что — я всегда тут." }
 ];
-let settings = JSON.parse(localStorage.getItem('ai_settings')) || defaultSettings;
-let kb = JSON.parse(localStorage.getItem('ai_kb')) || defaultKB;
-let unanswered = JSON.parse(localStorage.getItem('ai_unanswered')) || [];
+
+var settings = JSON.parse(localStorage.getItem('chat_settings')) || defaultSettings;
+var kb = JSON.parse(localStorage.getItem('chat_kb')) || defaultKB;
+var unanswered = JSON.parse(localStorage.getItem('chat_unanswered')) || [];
+
 function saveData() {
-localStorage.setItem('ai_settings', JSON.stringify(settings));
-localStorage.setItem('ai_kb', JSON.stringify(kb));
-localStorage.setItem('ai_unanswered', JSON.stringify(unanswered));
+localStorage.setItem('chat_settings', JSON.stringify(settings));
+localStorage.setItem('chat_kb', JSON.stringify(kb));
+localStorage.setItem('chat_unanswered', JSON.stringify(unanswered));
 }
+
 function addMessage(text, sender) {
-const box = document.getElementById('chat-box');
-const div = document.createElement('div');
+var box = document.getElementById('chat-box');
+var div = document.createElement('div');
 div.className = 'msg ' + sender;
 div.innerText = text;
 box.appendChild(div);
 box.scrollTop = box.scrollHeight;
 }
-function cleanText(str) { return str.toLowerCase().replace(/[^\wа-яё\s]/gi, '').trim(); }
-function findAnswer(question) {
-const qClean = cleanText(question);
-if (!qClean) return settings.fallback;
-const qWords = qClean.split(/\s+/);
-let bestMatch = null;
-let bestScore = 0;
-for (let item of kb) {
-const itemClean = cleanText(item.q);
-if (itemClean === qClean) return item.a;
-const itemWords = itemClean.split(/\s+/);
-let matches = 0;
-for (let w of qWords) { if (w.length > 1 && itemWords.includes(w)) matches++; }
-const score = matches / Math.max(qWords.length, 1);
-if (score > bestScore && score >= 0.4) { bestScore = score; bestMatch = item.a; }
+
+function cleanText(str) {
+return str.toLowerCase().replace(/[^a-zа-яё0-9\s]/gi, '').trim();
 }
-return bestMatch;
+
+function generateReply(rawText) {
+var clean = cleanText(rawText);
+
+if (clean.indexOf('меня зовут ') === 0) {
+var name = rawText.trim().substring(11).trim();
+if (name) {
+settings.userName = name;
+saveData();
+return 'Очень приятно, ' + name + '! Я запомнил твоё имя.';
 }
+}
+
+if (clean.indexOf('как меня зовут') !== -1 || clean.indexOf('кто я') !== -1) {
+if (settings.userName) return 'Тебя зовут ' + settings.userName + '!';
+return 'Ты ещё не представлялся. Напиши: «Меня зовут ...», и я запомню!';
+}
+
+if (clean.indexOf('сколько времени') !== -1 || clean.indexOf('который час') !== -1 || clean === 'время') {
+var now = new Date();
+return 'Сейчас ' + now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+}
+
+var words = clean.split(/\s+/);
+var bestAnswer = null;
+var bestMatches = 0;
+
+for (var i = 0; i < kb.length; i++) {
+var itemWords = cleanText(kb[i].q).split(/\s+/);
+var matches = 0;
+for (var j = 0; j < words.length; j++) {
+if (words[j].length > 1 && itemWords.indexOf(words[j]) !== -1) {
+matches++;
+}
+}
+if (matches > bestMatches) {
+bestMatches = matches;
+bestAnswer = kb[i].a;
+}
+}
+
+if (bestAnswer) return bestAnswer;
+
+if (unanswered.indexOf(rawText) === -1) {
+unanswered.push(rawText);
+saveData();
+}
+
+var fallbackPhrases = [
+'Интересная мысль! Я пока не знаю, что ответить, но записал это в раздел «Администратор», чтобы ты мог меня научить.',
+'Хм, звучит загадочно! Зайди в «Администратор» (код ' + settings.pin + ') и подскажи, как лучше на это отвечать.',
+'Я ещё только учусь общаться. Можешь добавить ответ на эту фразу в панели администратора!'
+];
+return fallbackPhrases[Math.floor(Math.random() * fallbackPhrases.length)];
+}
+
 function sendMessage() {
-const input = document.getElementById('user-input');
-const text = input.value.trim();
+var input = document.getElementById('user-input');
+var text = input.value.trim();
 if (!text) return;
+
 addMessage(text, 'user');
 input.value = '';
-setTimeout(() => {
-const answer = findAnswer(text);
-if (answer) { addMessage(answer, 'ai'); }
-else {
-addMessage(settings.fallback, 'ai');
-if (!unanswered.includes(text)) { unanswered.push(text); saveData(); }
+
+setTimeout(function() {
+var reply = generateReply(text);
+addMessage(reply, 'ai');
+}, 350);
 }
-}, 300);
-}
-function openAuth() {
-document.getElementById('pin-input').value = '';
-document.getElementById('auth-modal').style.display = 'block';
-document.getElementById('pin-input').focus();
-}
-function closeModals() {
-document.getElementById('auth-modal').style.display = 'none';
-document.getElementById('admin-modal').style.display = 'none';
-}
-function checkPin() {
-if (document.getElementById('pin-input').value === settings.pin) { closeModals(); openAdminPanel(); }
-else { alert('Неверный код доступа!'); }
-}
-function openAdminPanel() {
-document.getElementById('set-name').value = settings.name;
-document.getElementById('set-fallback').value = settings.fallback;
-document.getElementById('set-pin').value = settings.pin;
-renderAdminLists();
-document.getElementById('admin-modal').style.display = 'block';
-}
+
 function renderAdminLists() {
-const uList = document.getElementById('unanswered-list');
-uList.innerHTML = unanswered.length === 0 ? 'Новых вопросов пока нет' : '';
-unanswered.forEach((q, idx) => {
-uList.innerHTML += '<div class="item-card"><span>' + q + '</span><div><button class="btn-small btn-teach" onclick="fillQuestion(' + idx + ')">Ответить</button> <button class="btn-small btn-del" onclick="delUnanswered(' + idx + ')">✕</button></div></div>';
-});
-const kList = document.getElementById('kb-list');
-kList.innerHTML = '';
-kb.forEach((item, idx) => {
-kList.innerHTML += '<div class="item-card"><div><b>В:</b> ' + item.q + '<br><b>О:</b> ' + item.a + '</div><button class="btn-small btn-del" onclick="delKB(' + idx + ')">Удалить</button></div>';
-});
+var uList = document.getElementById('unanswered-list');
+if (unanswered.length === 0) {
+uList.innerHTML = '<div style="color:#94a3b8; font-size:13px;">Новых вопросов пока нет</div>';
+} else {
+uList.innerHTML = '';
+for (var i = 0; i < unanswered.length; i++) {
+uList.innerHTML += '<div class="item-card"><span>' + unanswered[i] + '</span><div><button class="btn-small btn-teach" onclick="fillQuestion(' + i + ')">Ответить</button> <button class="btn-small btn-del" onclick="delUnanswered(' + i + ')">✕</button></div></div>';
 }
-function fillQuestion(idx) {
+}
+
+var kList = document.getElementById('kb-list');
+kList.innerHTML = '';
+for (var j = 0; j < kb.length; j++) {
+kList.innerHTML += '<div class="item-card"><div><b>Если:</b> ' + kb[j].q + '<br><b>Ответ:</b> ' + kb[j].a + '</div><button class="btn-small btn-del" onclick="delKB(' + j + ')">Удалить</button></div>';
+}
+}
+window.fillQuestion = function(idx) {
 document.getElementById('new-q').value = unanswered[idx];
 document.getElementById('new-a').focus();
 unanswered.splice(idx, 1);
 saveData();
 renderAdminLists();
+};
+window.delUnanswered = function(idx) {
+unanswered.splice(idx, 1);
+saveData();
+renderAdminLists();
+};
+window.delKB = function(idx) {
+kb.splice(idx, 1);
+saveData();
+renderAdminLists();
+};
+document.getElementById('btn-send').onclick = sendMessage;
+document.getElementById('user-input').onkeypress = function(e) {
+if (e.key === 'Enter') sendMessage();
+};
+document.getElementById('btn-admin').onclick = function() {
+document.getElementById('pin-input').value = '';
+document.getElementById('auth-modal').style.display = 'block';
+document.getElementById('pin-input').focus();
+};
+document.getElementById('close-auth').onclick = function() {
+document.getElementById('auth-modal').style.display = 'none';
+};
+document.getElementById('close-admin').onclick = function() {
+document.getElementById('admin-modal').style.display = 'none';
+};
+function checkLogin() {
+var val = document.getElementById('pin-input').value;
+if (val === settings.pin) {
+document.getElementById('auth-modal').style.display = 'none';
+document.getElementById('set-name').value = settings.name;
+document.getElementById('set-pin').value = settings.pin;
+renderAdminLists();
+document.getElementById('admin-modal').style.display = 'block';
+} else {
+alert('Неверный код! По умолчанию: 1234');
 }
-function delUnanswered(idx) { unanswered.splice(idx, 1); saveData(); renderAdminLists(); }
-function addKnowledge() {
-const q = document.getElementById('new-q').value.trim();
-const a = document.getElementById('new-a').value.trim();
+}
+document.getElementById('btn-login').onclick = checkLogin;
+document.getElementById('pin-input').onkeypress = function(e) {
+if (e.key === 'Enter') checkLogin();
+};
+document.getElementById('btn-add-kb').onclick = function() {
+var q = document.getElementById('new-q').value.trim();
+var a = document.getElementById('new-a').value.trim();
 if (!q || !a) return alert('Заполните оба поля!');
 kb.push({ q: q, a: a });
-    <script>
-        const sigmoid = x => 1 / (1 + Math.exp(-x));
-        const dSigmoid = y => y * (1 - y);
-
-        const dataset = Array.of(
-            { in: Array.of(0, 0), out: 0 },
-            { in: Array.of(0, 1), out: 1 },
-            { in: Array.of(1, 0), out: 1 },
-            { in: Array.of(1, 1), out: 0 }
-        );
-
-        let wIH, wHO, bH, bO;
-        let epoch = 0;
-        let isTraining = false;
-        let lossHistory = new Array();
-        let manualInputs = Array.of(0, 0);
-
-        function initNetwork() {
-            wIH = Array.from({ length: 2 }, () => Array.from({ length: 4 }, () => Math.random() * 2 - 1));
-            wHO = Array.from({ length: 4 }, () => Math.random() * 2 - 1);
-            bH = Array.from({ length: 4 }, () => Math.random() * 2 - 1);
-            bO = Math.random() * 2 - 1;
-            epoch = 0;
-            lossHistory = new Array();
-            updateUI();
-        }
-
-        function forward(inputs) {
-            let hidden = new Array();
-            for (let j = 0; j < 4; j++) {
-                let sum = bH[j];
-                for (let i = 0; i < 2; i++) sum += inputs[i] * wIH[i][j];
-                hidden[j] = sigmoid(sum);
-            }
-            let outSum = bO;
-            for (let j = 0; j < 4; j++) outSum += hidden[j] * wHO[j];
-            return { hidden, output: sigmoid(outSum) };
-        }
-
-        function trainStep(lr) {
-            let totalError = 0;
-            for (let data of dataset) {
-                const { hidden, output } = forward(data.in);
-                const error = data.out - output;
-                totalError += Math.abs(error);
-                const dOut = error * dSigmoid(output);
-                let dHidden = new Array();
-                for (let j = 0; j < 4; j++) dHidden[j] = (dOut * wHO[j]) * dSigmoid(hidden[j]);
-                for (let j = 0; j < 4; j++) {
-                    wHO[j] += hidden[j] * dOut * lr;
-                    bH[j] += dHidden[j] * lr;
-                    for (let i = 0; i < 2; i++) wIH[i][j] += data.in[i] * dHidden[j] * lr;
-                }
-                bO += dOut * lr;
-            }
-            epoch++;
-            return totalError / 4;
-        }
-
-        const canvas = document.getElementById('lossChart');
-        const ctx = canvas.getContext('2d');
-
-        function drawChart() {
-            canvas.width = canvas.offsetWidth;
-            canvas.height = canvas.offsetHeight;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            if (lossHistory.length < 2) return;
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            lossHistory.forEach((loss, idx) => {
-                const x = (idx / (lossHistory.length - 1)) * canvas.width;
-                const y = canvas.height - (loss * canvas.height * 1.8);
-                if (idx === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
-            });
-            ctx.stroke();
-        }
-
-        function updateUI() {
-            document.getElementById('epoch-display').innerText = epoch;
-            const currentLoss = lossHistory.length ? lossHistory[lossHistory.length - 1] : 0.5;
-            document.getElementById('loss-display').innerText = currentLoss.toFixed(4);
-            const tbody = document.getElementById('truth-table');
-            tbody.innerHTML = '';
-            dataset.forEach(d => {
-                const pred = forward(d.in).output;
-                const isCorrect = Math.round(pred) === d.out;
-                const color = isCorrect ? '#4ade80' : '#f87171';
-                tbody.innerHTML += '<tr><td>' + d.in[0] + '</td><td>' + d.in[1] + '</td><td><b>' + d.out + '</b></td><td style="color: ' + color + '; font-weight: bold;">' + pred.toFixed(4) + '</td></tr>';
-            });
-            const manualPred = forward(manualInputs).output;
-            const outBox = document.getElementById('manual-out');
-            outBox.innerText = manualPred.toFixed(3);
-            outBox.style.color = manualPred > 0.5 ? '#4ade80' : '#38bdf8';
-            drawChart();
-        }
-
-        function loop() {
-            if (isTraining) {
-                const lr = parseFloat(document.getElementById('lr').value);
-                const steps = parseInt(document.getElementById('speed').value);
-                let loss = 0;
-                for (let i = 0; i < steps; i++) loss = trainStep(lr);
-                lossHistory.push(loss);
-                if (lossHistory.length > 200) lossHistory.shift();
-                updateUI();
-            }
-            requestAnimationFrame(loop);
-        }
-
-        function toggleInput(idx) {
-            manualInputs[idx] = manualInputs[idx] === 0 ? 1 : 0;
-            const btn = document.getElementById('in' + (idx + 1));
-            btn.innerText = manualInputs[idx];
-            btn.classList.toggle('active', manualInputs[idx] === 1);
-            updateUI();
-        }
-
-        document.getElementById('lr').oninput = function(e) { document.getElementById('lr-val').innerText = e.target.value; };
-        document.getElementById('speed').oninput = function(e) { document.getElementById('speed-val').innerText = e.target.value; };
-        document.getElementById('toggle-train').onclick = function() {
-            isTraining = !isTraining;
-            this.innerText = isTraining ? 'Пауза' : 'Старт';
-            this.style.background = isTraining ? '#facc15' : '#38bdf8';
-        };
-        document.getElementById('reset-net').onclick = function() {
-            isTraining = false;
-            const btn = document.getElementById('toggle-train');
-            btn.innerText = 'Старт';
-            btn.style.background = '#38bdf8';
-            initNetwork();
-        };
-
-        initNetwork();
-        loop();
-    </script>
-</body>
-</html>
+document.getElementById('new-q').value = '';
+document.getElementById('new-a').value = '';
+saveData();
+renderAdminLists();
+alert('Ответ добавлен!');
+};
+document.getElementById('btn-save-set').onclick = function() {
+var n = document.getElementById('set-name').value.trim();
+var p = document.getElementById('set-pin').value.trim();
+if (n) settings.name = n;
+if (p) settings.pin = p;
+document.getElementById('ai-title').innerText = settings.name;
+saveData();
+alert('Настройки сохранены!');
+};
+document.getElementById('ai-title').innerText = settings.name;
+var greet = settings.userName ? 'Привет, ' + settings.userName + '! ' : 'Привет! ';
+addMessage(greet + 'Я ' + settings.name + '. Напиши мне что-нибудь, чтобы поболтать!', 'ai');
 
 
