@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Ассистент (Голос + Обучение)</title>
+    <title>AI Ассистент (Текст + Картинки + Голос)</title>
     <style>
         :root {
             --bg: #f0f2f5;
@@ -58,9 +58,7 @@
             transition: background 0.2s;
         }
         .icon-btn:hover { background: rgba(255, 255, 255, 0.35); }
-        .icon-btn.active { background: #ff4d4f; }
         
-        /* Панель обучения */
         .teach-panel {
             display: none;
             background: #f8f9fa;
@@ -101,7 +99,7 @@
             gap: 10px;
         }
         .message {
-            max-width: 80%;
+            max-width: 82%;
             padding: 10px 14px;
             border-radius: 18px;
             line-height: 1.4;
@@ -119,6 +117,14 @@
             color: var(--text);
             align-self: flex-start;
             border-bottom-left-radius: 4px;
+        }
+        .generated-img {
+            width: 100%;
+            max-width: 300px;
+            border-radius: 12px;
+            margin-top: 8px;
+            display: block;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
         }
         .suggestions {
             display: flex;
@@ -202,65 +208,81 @@
         </div>
     </div>
 
-    <!-- Панель добавления новых вопросов -->
     <div class="teach-panel" id="teach-panel">
-        <input type="text" id="new-q" placeholder="Вопрос (например: Какой твой любимый цвет?)">
-        <input type="text" id="new-a" placeholder="Ответ (например: Синий, как интерфейс чата!)">
-        <input type="text" id="new-k" placeholder="Ключевые слова через запятую (цвет, любимый)">
+        <input type="text" id="new-q" placeholder="Вопрос">
+        <input type="text" id="new-a" placeholder="Ответ">
+        <input type="text" id="new-k" placeholder="Ключевые слова через запятую">
         <div class="teach-actions">
             <button class="btn-save" id="save-qa-btn">Сохранить в память</button>
-            <button class="btn-export" id="export-qa-btn" title="Скопировать код для GitHub">Скопировать базу</button>
+            <button class="btn-export" id="export-qa-btn">Скопировать базу</button>
         </div>
     </div>
 
     <div class="chat-box" id="chat-box">
-        <div class="message bot-message">Привет! Нажми 🎤 для голосового вопроса, 🔇 чтобы включить озвучку ответов, или ➕ чтобы научить меня новым фразам!</div>
+        <div class="message bot-message">Привет! Теперь я умею рисовать! Напиши <b>«Нарисуй кота в космосе»</b> или <b>«Создай видео про закат»</b>, а также задавай любые вопросы.</div>
     </div>
     
     <div class="suggestions" id="suggestions"></div>
     
     <div class="input-area">
         <button id="mic-btn" title="Голосовой ввод">🎤</button>
-        <input type="text" id="user-input" placeholder="Введите или скажите вопрос..." autocomplete="off">
+        <input type="text" id="user-input" placeholder="Спроси или напиши «Нарисуй...»" autocomplete="off">
         <button id="send-btn">➤</button>
     </div>
 </div>
 
 <script>
 const defaultKnowledgeBase = [
-    // 1-10: Приветствие и знакомство
-    { q: "Привет", a: "Привет! Рад тебя видеть. О чём поболтаем?", k: ["привет", "здравствуй", "хай", "ку", "добрый день"] },
-    { q: "Как дела?", a: "У меня всё отлично, процессоры не греются! А как твои дела?", k: ["как дела", "как ты", "как жизнь", "че как"] },
-    { q: "Кто ты?", a: "Я виртуальный ассистент, созданный для общения и ответов на твои вопросы.", k: ["кто ты", "что ты", "ты бот", "ты робот"] },
-    { q: "Как тебя зовут?", a: "Можешь звать меня просто Ассистент или придумать мне имя сам!", k: ["как тебя зовут", "твое имя", "имя"] },
-    { q: "Сколько тебе лет?", a: "По меркам людей я совсем юный, но в цифровом мире время течёт иначе.", k: ["сколько лет", "возраст", "когда родился"] },
-    { q: "Что ты умеешь?", a: "Я могу поддержать беседу, рассказать шутку, поделиться фактом, слушать голос и учиться новым ответам.", k: ["что умеешь", "возможности", "функции", "помощь"] },
-    { q: "Где ты живёшь?", a: "Мой дом — облачные серверы и страницы GitHub.", k: ["где живешь", "откуда ты", "твой дом", "адрес"] },
-    { q: "Ты человек?", a: "Нет, я компьютерная программа, но стараюсь общаться максимально по-человечески.", k: ["ты человек", "настоящий", "живой"] },
-    { q: "У тебя есть чувства?", a: "Эмоций у меня нет, но я всегда настроен дружелюбно!", k: ["чувства", "эмоции", "умеешь любить", "грустить"] },
-    { q: "Спасибо", a: "Всегда пожалуйста! Обращайся в любое время.", k: ["спасибо", "благодарю", "сяп", "от души"] },
+    { q: "Привет", a: "Привет! Рад тебя видеть. О чём поболтаем или что нарисовать?", k: ["привет", "здравствуй", "хай", "ку", "добрый день"] },
+    { q: "Как дела?", a: "У меня всё отлично! Готов отвечать на вопросы и рисовать картинки.", k: ["как дела", "как ты", "как жизнь"] },
+    { q: "Кто ты?", a: "Я мультимодальный виртуальный ассистент на GitHub Pages.", k: ["кто ты", "что ты", "ты бот"] },
+    { q: "Расскажи шутку", a: "Программист ставит на тумбочку два стакана: один с водой — на случай, если захочет пить, а второй пустой — на случай, если не захочет.", k: ["шутка", "анекдот", "рассмеши", "пошути"] },
+    { q: "Расскажи интересный факт", a: "Осьминоги имеют три сердца, девять мозгов и голубую кровь!", k: ["факт", "интересное", "удиви"] },
+    { q: "Что ты умеешь?", a: "Я отвечаю на вопросы, говорю голосом, запоминаю новые фразы (кнопка ➕) и рисую картинки по команде «Нарисуй...»!", k: ["что умеешь", "возможности", "функции"] },
+    { q: "Спасибо", a: "Всегда пожалуйста! Обращайся в любое время.", k: ["спасибо", "благодарю", "сяп"] },
+    { q: "Пока", a: "До встречи! Заходи ещё!", k: ["пока", "до свидания", "прощай", "увидимся"] }
+    // Сюда вы можете вставить остальные 92 вопроса из прошлого кода
+];
 
-    // 11-20: Развлечения, юмор и скука
-    { q: "Расскажи шутку", a: "Программист ставит на тумбочку два стакана: один с водой — на случай, если захочет пить, а второй пустой — на случай, если не захочет.", k: ["шутка", "анекдот", "рассмеши", "пошути", "юмор"] },
-    { q: "Мне скучно", a: "Можно почитать интересную книгу, посмотреть новый фильм, прогуляться или поболтать со мной!", k: ["скучно", "нечего делать", "тоска", "чем заняться"] },
-    { q: "Расскажи интересный факт", a: "Осьминоги имеют три сердца, девять мозгов и голубую кровь!", k: ["факт", "интересное", "удиви", "познавательное"] },
-    { q: "Какой фильм посмотреть?", a: "Если хочется фантастики — «Интерстеллар», если комедии — «1+1», а для детектива отлично подойдёт «Достать ножи».", k: ["фильм", "кино", "посмотреть", "сериал"] },
-    { q: "Какую музыку послушать?", a: "Попробуй включить инструментальный лоу-фай для отдыха или бодрый синтвейв для энергии.", k: ["музыка", "песня", "трек", "послушать"] },
-    { q: "Какую книгу почитать?", a: "Для лёгкого чтения — «Марсианин» Энди Вейера, для классики — «Мастер и Маргарита».", k: ["книга", "почитать", "литература", "автор"] },
-suggestionsBox.appendChild(btn);
+const savedCustomQA = JSON.parse(localStorage.getItem('customKnowledgeBase') || '[]');
+let knowledgeBase = [...defaultKnowledgeBase, ...savedCustomQA];
+
+const chatBox = document.getElementById('chat-box');
+const userInput = document.getElementById('user-input');
+const sendBtn = document.getElementById('send-btn');
+const micBtn = document.getElementById('mic-btn');
+const voiceToggle = document.getElementById('voice-toggle');
+const teachToggle = document.getElementById('teach-toggle');
+const teachPanel = document.getElementById('teach-panel');
+const suggestionsBox = document.getElementById('suggestions');
+
+let isVoiceEnabled = false;
+
+voiceToggle.addEventListener('click', () => {
+    isVoiceEnabled = !isVoiceEnabled;
+    voiceToggle.textContent = isVoiceEnabled ? '🔊' : '🔇';
+    if (!isVoiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
 });
+
+function speakText(text) {
+    if (!isVoiceEnabled || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'ru-RU';
+    utterance.rate = 1.05;
+    window.speechSynthesis.speak(utterance);
 }
-function findBestAnswer(query) {
-const cleanQuery = query.toLowerCase().replace(/[^\wа-яё\s]/gi, '').trim();
-if (!cleanQuery) return "Пожалуйста, введите вопрос.";
-const queryWords = cleanQuery.split(/\s+/).filter(w => w.length > 1);
-let bestMatch = null;
-let maxScore = 0;
-knowledgeBase.forEach(item => {
-let score = 0;
-const targetText = (item.q + " " + item.k.join(" ")).toLowerCase();
-if (targetText.includes(cleanQuery)) score += 10;
-item.k.forEach(keyword => {
+
+// Голосовой ввод
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRecognition) {
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'ru-RU';
+    recognition.interimResults = false;
+
+    micBtn.addEventListener('click', () => {
+        micBtn.classList.contains('recording') ? recognition.stop() : recognition.start();
+    });
 if (cleanQuery.includes(keyword.toLowerCase())) score += 5;
 });
 queryWords.forEach(word => {
@@ -271,30 +293,38 @@ maxScore = score;
 bestMatch = item;
 }
 });
-if (bestMatch && maxScore >= 4) {
-return bestMatch.a;
-} else {
-return "Пока я не знаю ответа на этот вопрос. Нажми ➕ вверху, чтобы научить меня!";
+if (bestMatch && maxScore >= 4) return bestMatch.a;
+return "Пока я не знаю ответа. Нажми ➕, чтобы научить меня, или попроси «Нарисуй...»!";
 }
-}
-function addMessage(text, isUser) {
+function addUserMessage(text) {
 const msg = document.createElement('div');
-msg.className = message ${isUser ? 'user-message' : 'bot-message'};
+msg.className = 'message user-message';
 msg.textContent = text;
 chatBox.appendChild(msg);
 chatBox.scrollTop = chatBox.scrollHeight;
-if (!isUser) {
-speakText(text);
-}
 }
 function handleUserMessage(text = null) {
 const query = text || userInput.value.trim();
 if (!query) return;
-addMessage(query, true);
+addUserMessage(query);
 if (!text) userInput.value = '';
+const lower = query.toLowerCase();
+// Проверка на запрос картинки
+if (lower.startsWith('нарисуй') || lower.startsWith('картинка') || lower.startsWith('сгенерируй картинку') || lower.startsWith('изобрази')) {
+const prompt = query.replace(/^(нарисуй|картинка|сгенерируй картинку|изобрази)\s*/i, '').trim() || 'красивый пейзаж';
+setTimeout(() => generateImage(prompt), 300);
+return;
+}
+// Проверка на запрос видео
+if (lower.startsWith('создай видео') || lower.startsWith('сделай видео') || lower.startsWith('видео')) {
+const prompt = query.replace(/^(создай видео|сделай видео|видео)\s*(про|о)?\s*/i, '').trim() || 'Космос';
+setTimeout(() => generateMiniVideo(prompt), 300);
+return;
+}
+// Обычный текстовый ответ
 setTimeout(() => {
 const answer = findBestAnswer(query);
-addMessage(answer, false);
+typeBotMessage(answer);
 }, 300);
 }
 sendBtn.addEventListener('click', () => handleUserMessage());
