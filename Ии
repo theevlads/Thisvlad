@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Ассистент (Умный собеседник)</title>
+    <title>AI Ассистент (Голос + Обучение)</title>
     <style>
         :root {
             --bg: #f0f2f5;
@@ -24,22 +24,74 @@
         .chat-container {
             width: 100%;
             max-width: 500px;
-            height: 90vh;
+            height: 92vh;
             background: var(--chat-bg);
             border-radius: 12px;
             box-shadow: 0 4px 20px rgba(0,0,0,0.1);
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            position: relative;
         }
         .chat-header {
             background: var(--primary);
             color: white;
-            padding: 16px;
+            padding: 12px 16px;
             font-weight: bold;
-            font-size: 18px;
-            text-align: center;
+            font-size: 17px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
+        .header-btns {
+            display: flex;
+            gap: 8px;
+        }
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .icon-btn:hover { background: rgba(255, 255, 255, 0.35); }
+        .icon-btn.active { background: #ff4d4f; }
+        
+        /* Панель обучения */
+        .teach-panel {
+            display: none;
+            background: #f8f9fa;
+            padding: 12px 16px;
+            border-bottom: 1px solid #ddd;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .teach-panel.open { display: flex; }
+        .teach-panel input {
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+        }
+        .teach-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .teach-actions button {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .btn-save { background: #28a745; color: white; }
+        .btn-export { background: #6c757d; color: white; }
+
         .chat-box {
             flex: 1;
             padding: 16px;
@@ -89,26 +141,50 @@
         .chip:hover { background: #dbeaff; }
         .input-area {
             display: flex;
-            padding: 12px;
+            padding: 10px 12px;
             border-top: 1px solid #ddd;
             background: white;
+            gap: 6px;
+            align-items: center;
         }
-        input {
+        input#user-input {
             flex: 1;
             border: 1px solid #ccc;
             border-radius: 20px;
-            padding: 10px 16px;
+            padding: 10px 14px;
             font-size: 15px;
             outline: none;
         }
-        input:focus { border-color: var(--primary); }
+        input#user-input:focus { border-color: var(--primary); }
+        button#mic-btn {
+            background: #f0f2f5;
+            color: #333;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        button#mic-btn.recording {
+            background: #ff4d4f;
+            color: white;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
         button#send-btn {
             background: var(--primary);
             color: white;
             border: none;
             border-radius: 20px;
-            padding: 0 20px;
-            margin-left: 8px;
+            padding: 10px 16px;
             font-weight: bold;
             cursor: pointer;
         }
@@ -118,26 +194,47 @@
 <body>
 
 <div class="chat-container">
-    <div class="chat-header">Виртуальный ассистент</div>
-    <div class="chat-box" id="chat-box">
-        <div class="message bot-message">Привет! Я твой виртуальный собеседник. Спрашивай о чём угодно — от погоды и шуток до интересных фактов!</div>
+    <div class="chat-header">
+        <span>Виртуальный ассистент</span>
+        <div class="header-btns">
+            <button class="icon-btn" id="voice-toggle" title="Озвучка ответов">🔇</button>
+            <button class="icon-btn" id="teach-toggle" title="Обучить ассистента">➕</button>
+        </div>
     </div>
+
+    <!-- Панель добавления новых вопросов -->
+    <div class="teach-panel" id="teach-panel">
+        <input type="text" id="new-q" placeholder="Вопрос (например: Какой твой любимый цвет?)">
+        <input type="text" id="new-a" placeholder="Ответ (например: Синий, как интерфейс чата!)">
+        <input type="text" id="new-k" placeholder="Ключевые слова через запятую (цвет, любимый)">
+        <div class="teach-actions">
+            <button class="btn-save" id="save-qa-btn">Сохранить в память</button>
+            <button class="btn-export" id="export-qa-btn" title="Скопировать код для GitHub">Скопировать базу</button>
+        </div>
+    </div>
+
+    <div class="chat-box" id="chat-box">
+        <div class="message bot-message">Привет! Нажми 🎤 для голосового вопроса, 🔇 чтобы включить озвучку ответов, или ➕ чтобы научить меня новым фразам!</div>
+    </div>
+    
     <div class="suggestions" id="suggestions"></div>
+    
     <div class="input-area">
-        <input type="text" id="user-input" placeholder="Введите ваш вопрос..." autocomplete="off">
-        <button id="send-btn">Отправить</button>
+        <button id="mic-btn" title="Голосовой ввод">🎤</button>
+        <input type="text" id="user-input" placeholder="Введите или скажите вопрос..." autocomplete="off">
+        <button id="send-btn">➤</button>
     </div>
 </div>
 
 <script>
-const knowledgeBase = [
+const defaultKnowledgeBase = [
     // 1-10: Приветствие и знакомство
     { q: "Привет", a: "Привет! Рад тебя видеть. О чём поболтаем?", k: ["привет", "здравствуй", "хай", "ку", "добрый день"] },
     { q: "Как дела?", a: "У меня всё отлично, процессоры не греются! А как твои дела?", k: ["как дела", "как ты", "как жизнь", "че как"] },
     { q: "Кто ты?", a: "Я виртуальный ассистент, созданный для общения и ответов на твои вопросы.", k: ["кто ты", "что ты", "ты бот", "ты робот"] },
     { q: "Как тебя зовут?", a: "Можешь звать меня просто Ассистент или придумать мне имя сам!", k: ["как тебя зовут", "твое имя", "имя"] },
     { q: "Сколько тебе лет?", a: "По меркам людей я совсем юный, но в цифровом мире время течёт иначе.", k: ["сколько лет", "возраст", "когда родился"] },
-    { q: "Что ты умеешь?", a: "Я могу поддержать беседу, рассказать шутку, поделиться фактом, дать совет или просто выслушать.", k: ["что умеешь", "возможности", "функции", "помощь"] },
+    { q: "Что ты умеешь?", a: "Я могу поддержать беседу, рассказать шутку, поделиться фактом, слушать голос и учиться новым ответам.", k: ["что умеешь", "возможности", "функции", "помощь"] },
     { q: "Где ты живёшь?", a: "Мой дом — облачные серверы и страницы GitHub.", k: ["где живешь", "откуда ты", "твой дом", "адрес"] },
     { q: "Ты человек?", a: "Нет, я компьютерная программа, но стараюсь общаться максимально по-человечески.", k: ["ты человек", "настоящий", "живой"] },
     { q: "У тебя есть чувства?", a: "Эмоций у меня нет, но я всегда настроен дружелюбно!", k: ["чувства", "эмоции", "умеешь любить", "грустить"] },
@@ -150,55 +247,9 @@ const knowledgeBase = [
     { q: "Какой фильм посмотреть?", a: "Если хочется фантастики — «Интерстеллар», если комедии — «1+1», а для детектива отлично подойдёт «Достать ножи».", k: ["фильм", "кино", "посмотреть", "сериал"] },
     { q: "Какую музыку послушать?", a: "Попробуй включить инструментальный лоу-фай для отдыха или бодрый синтвейв для энергии.", k: ["музыка", "песня", "трек", "послушать"] },
     { q: "Какую книгу почитать?", a: "Для лёгкого чтения — «Марсианин» Энди Вейера, для классики — «Мастер и Маргарита».", k: ["книга", "почитать", "литература", "автор"] },
-    { q: "Во что поиграть?", a: "Если хочется расслабиться — Minecraft или Stardew Valley. Если экшена — Ведьмак 3 или Cyberpunk 2077.", k: ["игра", "поиграть", "видеоигры", "гейминг"] },
-    { q: "Загадай загадку", a: "Висит груша — нельзя скушать. Что это? (Ответ: лампочка!)", k: ["загадка", "загадай", "головоломка"] },
-    { q: "Спой песню", a: "В лесу родилась ёлочка, в лесу она росла... Ноты я пока не освоил, так что только текстом!", k: ["спой", "песню", "поешь"] },
-    { q: "Подбрось монетку", a: "Монетка в воздухе... Выпал ОРЁЛ! (Или решка — проверь в следующий раз).", k: ["монетка", "орел или решка", "жребий"] },
-
-    // 21-30: Еда и напитки
-    { q: "Что приготовить на ужин?", a: "Быстрый и вкусный вариант — паста карбонара, курица с овощами в духовке или гречка с грибами.", k: ["ужин", "приготовить", "еда", "поесть", "рецепт"] },
-    { q: "Что съесть на завтрак?", a: "Овсянка с фруктами, омлет с сыром или тосты с авокадо дадут отличный заряд энергии.", k: ["завтрак", "утром поесть"] },
-    { q: "Кофе или чай?", a: "Я работаю на электричестве, но людям советую кофе для бодрости утром и травяной чай вечером.", k: ["кофе", "чай", "напиток", "пить"] },
-    { q: "Какая твоя любимая еда?", a: "Моё любимое блюдо — свежие гигабайты данных!", k: ["любимая еда", "что ты ешь", "вкусное"] },
-    { q: "Сколько воды нужно пить в день?", a: "В среднем взрослому человеку рекомендуется около 1.5–2 литров чистой воды в день, ориентируясь на жажду.", k: ["вода", "сколько пить", "гидратация"] },
-    { q: "Как сделать вкусный чай?", a: "Залей качественный листовой чай водой нужной температуры (80°C для зелёного, 95°C для чёрного) и дай настояться 3–5 минут.", k: ["заварить чай", "вкусный чай"] },
-    { q: "Пицца или суши?", a: "Сложный выбор! Пицца хороша для шумной компании, а суши — для спокойного вечера.", k: ["пицца", "суши", "роллы", "фастфуд"] },
-    { q: "Что перекусить?", a: "Орехи, яблоко, банан, йогурт или горсть сухофруктов — отличный полезный перекус.", k: ["перекус", "перекусить", "голоден"] },
-    { q: "Как не переедать?", a: "Ешь медленно, не отвлекайся на телефон и выпивай стакан воды за 20 минут до еды.", k: ["переедание", "диета", "похудеть", "много ем"] },
-    { q: "Какой десерт выбрать?", a: "Чизкейк, тирамису или тёмный шоколад всегда поднимают настроение.", k: ["десерт", "сладкое", "торт", "шоколад"] },
-
-    // 31-40: Учёба, работа и саморазвитие
-    { q: "Как заставить себя учиться?", a: "Используй метод Помодоро: 25 минут учёбы без отвлечений, затем 5 минут отдыха.", k: ["учиться", "учеба", "лень", "мотивация", "уроки"] },
-    { q: "Как всё успевать?", a: "Записывай задачи с вечера, выделяй 3 главных дела на день и убирай уведомления на телефоне во время работы.", k: ["успевать", "тайм менеджмент", "время", "продуктивность"] },
-    { q: "Как выучить английский язык?", a: "Учи по 10 новых слов в день, смотри сериалы с субтитрами и регулярно практикуй разговорную речь.", k: ["английский", "язык", "выучить", "иностранный"] },
-    { q: "Как побороть прокрастинацию?", a: "Договорись с собой поработать над задачей всего 5 минут. Обычно после старта втягиваешься.", k: ["прокрастинация", "откладываю", "не могу начать"] },
-    { q: "Кем стать в будущем?", a: "Присмотрись к сферам, где пересекаются твои интересы и востребованность: IT, инженерия, медицина, дизайн или аналитика.", k: ["профессия", "кем стать", "работа", "карьера"] },
-недели", "какое число", "дата"] },
-{ q: "Как вывести пятно от кофе?", a: "Промой свежий след прохладной водой, нанеси немного средства для мытья посуды или пищевой соды, а затем постирай.", k: ["пятно", "стирка", "одежда", "испачкал"] },
-{ q: "Как быстро убраться в комнате?", a: "Включи таймер на 15 минут, сначала собери мусор и вещи по местам, а затем протри пыль.", k: ["уборка", "убраться", "бардак", "порядок"] },
-{ q: "Какое домашнее животное завести?", a: "Если мало свободного времени — кошку или рыбок. Если любишь долгие прогулки — собаку.", k: ["животное", "питомец", "кошка", "собака"] },
-{ q: "В чём смысл жизни?", a: "В том, чтобы находить радость в мелочах, развиваться, любить близких и делать мир вокруг чуточку лучше!", k: ["смысл жизни", "философия", "зачем жить"] },
-{ q: "Ты умеешь считать?", a: "Конечно, но для сложных расчётов лучше использовать калькулятор — я больше по части общения!", k: ["считать", "математика", "сколько будет"] },
-{ q: "Ты умный?", a: "Я знаю ровно столько, сколько заложено в мою базу знаний. И с удовольствием делюсь этим с тобой!", k: ["умный", "интеллект", "глупый"] },
-{ q: "Пока", a: "До встречи! Было приятно пообщаться. Заходи ещё, если захочешь поболтать!", k: ["пока", "до свидания", "прощай", "увидимся", "спокойной ночи"] }
-];
-const chatBox = document.getElementById('chat-box');
-const userInput = document.getElementById('user-input');
-const sendBtn = document.getElementById('send-btn');
-const suggestionsBox = document.getElementById('suggestions');
-// Показываем 4 случайных или первых вопроса как быстрые кнопки-подсказки
-function renderSuggestions() {
-suggestionsBox.innerHTML = '';
-const sampleQuestions = [knowledgeBase[0], knowledgeBase[10], knowledgeBase[12], knowledgeBase[59]];
-sampleQuestions.forEach(item => {
-const btn = document.createElement('button');
-btn.className = 'chip';
-btn.textContent = item.q;
-btn.onclick = () => handleUserMessage(item.q);
 suggestionsBox.appendChild(btn);
 });
 }
-// Алгоритм поиска по базе
 function findBestAnswer(query) {
 const cleanQuery = query.toLowerCase().replace(/[^\wа-яё\s]/gi, '').trim();
 if (!cleanQuery) return "Пожалуйста, введите вопрос.";
@@ -208,13 +259,10 @@ let maxScore = 0;
 knowledgeBase.forEach(item => {
 let score = 0;
 const targetText = (item.q + " " + item.k.join(" ")).toLowerCase();
-// Прямое вхождение фразы
 if (targetText.includes(cleanQuery)) score += 10;
-// Проверка точного совпадения ключевых слов
 item.k.forEach(keyword => {
 if (cleanQuery.includes(keyword.toLowerCase())) score += 5;
 });
-// Совпадение отдельных слов
 queryWords.forEach(word => {
 if (word.length > 2 && targetText.includes(word)) score += 2;
 });
@@ -226,7 +274,7 @@ bestMatch = item;
 if (bestMatch && maxScore >= 4) {
 return bestMatch.a;
 } else {
-return "Интересный вопрос! Пока у меня нет на него точного ответа в базе. Попробуй спросить про фильмы, еду, космос, учёбу или попроси рассказать шутку.";
+return "Пока я не знаю ответа на этот вопрос. Нажми ➕ вверху, чтобы научить меня!";
 }
 }
 function addMessage(text, isUser) {
@@ -235,6 +283,9 @@ msg.className = message ${isUser ? 'user-message' : 'bot-message'};
 msg.textContent = text;
 chatBox.appendChild(msg);
 chatBox.scrollTop = chatBox.scrollHeight;
+if (!isUser) {
+speakText(text);
+}
 }
 function handleUserMessage(text = null) {
 const query = text || userInput.value.trim();
@@ -250,25 +301,4 @@ sendBtn.addEventListener('click', () => handleUserMessage());
 userInput.addEventListener('keypress', (e) => {
 if (e.key === 'Enter') handleUserMessage();
 });
-renderSuggestions();'Authorization': Bearer ${apiKey},
-'HTTP-Referer': window.location.href,
-'X-Title': 'My GitHub AI Assistant'
-},
-body: JSON.stringify({
-model: model,
-messages: messagesPayload
-})
-});
-const data = await response.json();
-if (!response.ok) throw new Error(data.error?.message || 'Ошибка API');
-const aiReply = data.choices[0].message.content;
-chatHistory.push({ role: 'assistant', content: aiReply });
-await typeWriter(aiMsgDiv, aiReply);
-} catch (error) {
-aiMsgDiv.textContent = '⚠️ Ошибка: ' + error.message;
-} finally {
-userInput.disabled = false;
-sendBtn.disabled = false;
-userInput.focus();
-}
-}
+renderSuggestions();
