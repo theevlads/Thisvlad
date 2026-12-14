@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>AI Ассистент</title>
+<title>Самообучающийся AI Ассистент</title>
 <style>
 :root {
   --bg: #eef2ff; --chat: #ffffff; --head: linear-gradient(135deg, #4f46e5, #7c3aed);
@@ -18,33 +18,28 @@ body { background: var(--bg); color: var(--text); margin: 0; display: flex; just
 .app { width: 100%; max-width: 480px; height: 100dvh; background: var(--chat); display: flex; flex-direction: column; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
 @media (min-width: 520px) { .app { height: 92vh; border-radius: 22px; } }
 
-/* Шапка с кнопкой настроек */
 .header { background: var(--head); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 10; }
 .title-box { display: flex; align-items: center; gap: 10px; }
 .ava { width: 38px; height: 38px; background: rgba(255,255,255,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
 .settings-btn { background: #ffffff; color: #4f46e5; border: none; padding: 8px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
-.settings-btn:active { transform: scale(0.95); }
 
-/* Панель настроек */
 .overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); opacity: 0; pointer-events: none; transition: 0.25s; z-index: 20; }
 .overlay.show { opacity: 1; pointer-events: auto; }
-.drawer { position: absolute; top: 0; right: -300px; width: 280px; height: 100%; background: var(--chat); color: var(--text); z-index: 30; padding: 18px; display: flex; flex-direction: column; transition: right 0.25s ease; overflow-y: auto; border-left: 1px solid var(--brd); }
+.drawer { position: absolute; top: 0; right: -300px; width: 280px; height: 100%; background: var(--chat); color: var(--text); z-index: 30; padding: 18px; display: flex; flex-direction: column; transition: right 0.25s ease; border-left: 1px solid var(--brd); }
 .drawer.open { right: 0; }
 .d-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--brd); margin-bottom: 14px; font-weight: 700; font-size: 17px; }
 .close-btn { background: var(--bot); border: none; color: var(--text); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; font-weight: bold; }
 .opt-btn { width: 100%; background: var(--inp); border: 1px solid var(--brd); color: var(--text); padding: 12px; border-radius: 12px; margin-bottom: 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-.teach-box { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-.teach-box input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--brd); background: var(--inp); color: var(--text); font-size: 13px; }
-.save-btn { background: var(--head); color: #fff; border: none; padding: 11px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+.stat-box { background: var(--inp); border: 1px solid var(--brd); padding: 12px; border-radius: 12px; font-size: 13px; color: var(--sub); margin-top: 6px; line-height: 1.4; }
 
-/* Чат */
 .chat { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-.row { display: flex; align-items: flex-end; gap: 8px; max-width: 85%; }
+.row { display: flex; align-items: flex-end; gap: 8px; max-width: 86%; }
 .row.user { align-self: flex-end; flex-direction: row-reverse; }
 .row.bot { align-self: flex-start; }
-.bubble { padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
+.bubble { padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.45; word-wrap: break-word; }
 .user .bubble { background: var(--head); color: #fff; border-bottom-right-radius: 4px; }
 .bot .bubble { background: var(--bot); color: var(--text); border-bottom-left-radius: 4px; }
+.learn-tag { display: inline-block; font-size: 11px; color: #4f46e5; background: #e0e7ff; padding: 2px 7px; border-radius: 6px; margin-bottom: 4px; font-weight: 600; }
 .gen-img { width: 100%; max-width: 250px; border-radius: 10px; margin-top: 8px; display: block; }
 .chips { display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto; border-top: 1px solid var(--brd); }
 .chip { background: var(--bot); color: var(--text); border: 1px solid var(--brd); padding: 6px 12px; border-radius: 16px; font-size: 13px; white-space: nowrap; cursor: pointer; }
@@ -60,10 +55,10 @@ body { background: var(--bg); color: var(--text); margin: 0; display: flex; just
 <div class="app">
   <div class="header">
     <div class="title-box">
-      <div class="ava">🤖</div>
+      <div class="ava">🧠</div>
       <div>
         <div style="font-weight:700;font-size:16px;">AI Ассистент</div>
-        <div style="font-size:12px;color:#a7f3d0;">● В сети</div>
+        <div style="font-size:12px;color:#a7f3d0;">● Самообучение из сети</div>
       </div>
     </div>
     <button class="settings-btn" id="open-menu">⚙️ Настройки</button>
@@ -72,52 +67,50 @@ body { background: var(--bg); color: var(--text); margin: 0; display: flex; just
   <div class="overlay" id="overlay"></div>
   <div class="drawer" id="drawer">
     <div class="d-head">
-      <span>Настройки ИИ</span>
+      <span>Настройки</span>
       <button class="close-btn" id="close-menu">✕</button>
     </div>
     <button class="opt-btn" id="theme-btn"><span>Тема оформления</span><b id="theme-txt">☀️ Светлая</b></button>
     <button class="opt-btn" id="voice-btn"><span>Озвучка голосом</span><b id="voice-txt">🔇 Выкл</b></button>
-    <button class="opt-btn" id="clear-btn"><span>Очистить чат</span><b>🗑️</b></button>
-    <div style="font-size:12px;color:var(--sub);margin:14px 0 4px;font-weight:700;">ОБУЧИТЬ НОВОМУ ОТВЕТУ</div>
-    <div class="teach-box">
-      <input type="text" id="q-in" placeholder="Вопрос">
-      <input type="text" id="a-in" placeholder="Ответ">
-      <input type="text" id="k-in" placeholder="Ключевые слова через запятую">
-      <button class="save-btn" id="add-qa">Сохранить в память</button>
+    <button class="opt-btn" id="clear-btn"><span>Очистить историю</span><b>🗑️</b></button>
+    <div class="stat-box">
+      🌐 <b>Автообучение активно:</b> если ответа нет в базе, ИИ сам находит его в интернете и запоминает навсегда.<br><br>
+      Выучено из сети: <b id="learned-count" style="color:var(--text);">0</b> тем.
     </div>
   </div>
 
   <div class="chat" id="chat">
-    <div class="row bot"><div class="bubble">Привет! Нажми белую кнопку <b>⚙️ Настройки</b> в правом верхнем углу, чтобы сменить тему, включить голос или обучить меня!</div></div>
+    <div class="row bot"><div class="bubble">Привет! Я умею <b>учиться сам из интернета</b>. Спроси меня о чём угодно (например: <i>«Что такое чёрная дыра»</i> или <i>«Кто такой Юрий Гагарин»</i>) — я найду ответ в сети и запомню его!</div></div>
   </div>
 
   <div class="chips" id="chips"></div>
 
   <div class="bottom">
     <button class="c-btn" id="mic-btn">🎤</button>
-    <input type="text" id="inp" placeholder="Напиши вопрос или «Нарисуй...»">
+    <input type="text" id="inp" placeholder="Спроси о чём угодно или «Нарисуй...»">
     <button class="c-btn" id="send-btn">➤</button>
   </div>
 </div>
 
 <script>
 const baseQA = [
-  { q: "Привет", a: "Привет! Рад тебя видеть. Чем займёмся?", k: ["привет", "здравствуй", "хай", "ку"] },
-  { q: "Как дела?", a: "Всё отлично! Готов отвечать и рисовать картинки.", k: ["как дела", "как ты", "как жизнь"] },
-  { q: "Кто ты?", a: "Я твой AI-ассистент на GitHub Pages.", k: ["кто ты", "что ты", "бот"] },
+  { q: "Привет", a: "Привет! Задай любой вопрос — если я чего-то не знаю, сам найду в интернете и запомню!", k: ["привет", "здравствуй", "хай", "ку"] },
+  { q: "Как дела?", a: "Отлично! Постоянно изучаю интернет и становлюсь умнее.", k: ["как дела", "как ты", "как жизнь"] },
+  { q: "Кто ты?", a: "Я самообучающийся AI-ассистент, подключённый к базе знаний интернета.", k: ["кто ты", "что ты", "бот"] },
   { q: "Расскажи шутку", a: "Программист ставит на тумбочку два стакана: один с водой — на случай, если захочет пить, второй пустой — на случай, если не захочет.", k: ["шутка", "анекдот", "пошути"] },
-  { q: "Расскажи интересный факт", a: "У осьминога три сердца, девять мозгов и голубая кровь!", k: ["факт", "интересное", "удиви"] },
-  { q: "Что ты умеешь?", a: "Отвечаю на вопросы, говорю голосом, запоминаю новые фразы (в ⚙️ Настройках) и рисую по команде «Нарисуй...»!", k: ["что умеешь", "возможности"] },
-  { q: "Спасибо", a: "Всегда пожалуйста!", k: ["спасибо", "благодарю"] },
-  { q: "Пока", a: "До встречи! Заходи ещё!", k: ["пока", "до свидания"] }
+  { q: "Спасибо", a: "Всегда рад помочь! Спрашивай ещё.", k: ["спасибо", "благодарю"] },
+  { q: "Пока", a: "До встречи! Все новые знания я сохранил в памяти.", k: ["пока", "до свидания"] }
 ];
-const customQA = JSON.parse(localStorage.getItem('ai_custom_qa') || '[]');
-let kb = [...baseQA, ...customQA];
+
+let learnedQA = JSON.parse(localStorage.getItem('ai_auto_learned') || '[]');
+let kb = [...baseQA, ...learnedQA];
 
 const chat = document.getElementById('chat');
 const inp = document.getElementById('inp');
 const drawer = document.getElementById('drawer');
 const overlay = document.getElementById('overlay');
+const learnedCount = document.getElementById('learned-count');
+learnedCount.textContent = learnedQA.length;
 
 const setMenu = (s) => { drawer.classList.toggle('open', s); overlay.classList.toggle('show', s); };
 document.getElementById('open-menu').onclick = () => setMenu(true);
@@ -147,149 +140,7 @@ function speak(t) {
   window.speechSynthesis.speak(u);
 }
 
-document.getElementById('clear-btn').onclick = () => { chat.innerHTML = ''; addBot('Чат очищен.'); setMenu(false); };
-
-document.getElementById('add-qa').onclick = () => {
-  const q = document.getElementById('q-in').value.trim();
-  const a = document.getElementById('a-in').value.trim();
-  const kRaw = document.getElementById('k-in').value.trim();
-  if (!q || !a) return alert('Заполните вопрос и ответ!');
-  const k = kRaw ? kRaw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean) : [q.toLowerCase()];
-  const item = { q, a, k };
-  customQA.push(item); kb.push(item);
-  localStorage.setItem('ai_custom_qa', JSON.stringify(customQA));
-document.getElementById('q-in').value = ''; document.getElementById('a-in').value = ''; document.getElementById('k-in').value = '';
-setMenu(false);
-addBot(Запомнил: «${q}»);
-};
-const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-const micBtn = document.getElementById('mic-btn');
-if (SpeechRec) {
-const rec = new SpeechRec();
-rec.lang = 'ru-RU';
-micBtn.onclick = () => micBtn.classList.contains('rec') ? rec.stop() : rec.start();
-rec.onstart = () => micBtn.classList.add('rec');
-rec.onresult = (e) => { inp.value = e.results[0][0].transcript; send(); };
-rec.onend = () => micBtn.classList.remove('rec');
-} else { micBtn.style.display = 'none'; }
-["Нарисуй неоновый город", "Расскажи шутку", "Расскажи интересный факт", "Что ты умеешь?"].forEach(txt => {
-const b = document.createElement('button');
-b.className = 'chip'; b.textContent = txt;
-b.onclick = () => send(txt);
-document.getElementById('chips').appendChild(b);
-});
-function addUser(t) {
-const r = document.createElement('div'); r.className = 'row user';
-r.innerHTML = <div class="bubble"></div>; r.querySelector('.bubble').textContent = t;
-chat.appendChild(r); chat.scrollTop = chat.scrollHeight;
-}
-function addBot(t) {
-const r = document.createElement('div'); r.className = 'row bot';
-r.innerHTML = <div class="bubble"></div>; r.querySelector('.bubble').textContent = t;
-chat.appendChild(r); chat.scrollTop = chat.scrollHeight;
-speak(t);
-}
-function drawImg(prompt) {
-const r = document.createElement('div'); r.className = 'row bot';
-r.innerHTML = <div class="bubble">Рисую: <b>${prompt}</b>... ⏳</div>;
-const b = r.querySelector('.bubble');
-chat.appendChild(r); chat.scrollTop = chat.scrollHeight;
-const img = document.createElement('img');
-img.className = 'gen-img';
-img.src = https://pollinations.ai{encodeURIComponent(prompt)}?width=512&height=512&seed=${Math.floor(Math.random()*99999)}&nologo=true;
-img.onload = () => { b.innerHTML = Готово: <b>${prompt}</b>; b.appendChild(img); chat.scrollTop = chat.scrollHeight; };
-img.onerror = () => { b.textContent = 'Ошибка загрузки картинки. Попробуй ещё раз.'; };
-}
-function findAns(q) {
-const clean = q.toLowerCase().replace(/[^\wа-яё\s]/gi, '').trim();
-const words = clean.split(/\s+/).filter(w => w.length > 1);
-let best = null, max = 0;
-kb.forEach(item => {
-let s = 0;
-const target = (item.q + ' ' + item.k.join(' ')).toLowerCase();
-if (target.includes(clean)) s += 10;
-item.k.forEach(kw => { if (clean.includes(kw.toLowerCase())) s += 5; });
-words.forEach(w => { if (w.length > 2 && target.includes(w)) s += 2; });
-if (s > max) { max = s; best = item; }
-});
-return (best && max >= 4) ? best.a : "Пока не знаю ответа. Нажми ⚙️ Настройки вверху, чтобы научить меня!";
-}
-function send(preset = null) {
-const t = preset || inp.value.trim();
-if (!t) return;
-addUser(t);
-if (!preset) inp.value = '';
-if (t.toLowerCase().startsWith('нарисуй') || t.toLowerCase().startsWith('картинка')) {
-const p = t.replace(/^(нарисуй|картинка)\s*/i, '').trim() || 'пейзаж';
-setTimeout(() => drawImg(p), 200);
-return;
-}
-setTimeout(() => addBot(findAns(t)), 250);
-}
-document.getElementById('send-btn').onclick = () => send();
-inp.onkeypress = (e) => { if (e.key === 'Enter') send(); };
-<script>
-const baseQA = [
-  { q: "Привет", a: "Привет! Рад тебя видеть. Чем займёмся?", k: ["привет", "здравствуй", "хай", "ку"] },
-  { q: "Как дела?", a: "Всё отлично! Готов отвечать и рисовать картинки.", k: ["как дела", "как ты", "как жизнь"] },
-  { q: "Кто ты?", a: "Я твой AI-ассистент на GitHub Pages.", k: ["кто ты", "что ты", "бот"] },
-  { q: "Расскажи шутку", a: "Программист ставит на тумбочку два стакана: один с водой — на случай, если захочет пить, второй пустой — на случай, если не захочет.", k: ["шутка", "анекдот", "пошути"] },
-  { q: "Расскажи интересный факт", a: "У осьминога три сердца, девять мозгов и голубая кровь!", k: ["факт", "интересное", "удиви"] },
-  { q: "Что ты умеешь?", a: "Отвечаю на вопросы, говорю голосом, запоминаю новые фразы (в ⚙️ Настройках) и рисую по команде «Нарисуй...»!", k: ["что умеешь", "возможности"] },
-  { q: "Спасибо", a: "Всегда пожалуйста!", k: ["спасибо", "благодарю"] },
-  { q: "Пока", a: "До встречи! Заходи ещё!", k: ["пока", "до свидания"] }
-];
-const customQA = JSON.parse(localStorage.getItem('ai_custom_qa') || '[]');
-let kb = [...baseQA, ...customQA];
-
-const chat = document.getElementById('chat');
-const inp = document.getElementById('inp');
-const drawer = document.getElementById('drawer');
-const overlay = document.getElementById('overlay');
-
-const setMenu = (s) => { drawer.classList.toggle('open', s); overlay.classList.toggle('show', s); };
-document.getElementById('open-menu').onclick = () => setMenu(true);
-document.getElementById('close-menu').onclick = () => setMenu(false);
-overlay.onclick = () => setMenu(false);
-
-const themeTxt = document.getElementById('theme-txt');
-if (localStorage.getItem('ai_dark') === '1') { document.body.classList.add('dark'); themeTxt.textContent = '🌙 Тёмная'; }
-document.getElementById('theme-btn').onclick = () => {
-  const d = document.body.classList.toggle('dark');
-  themeTxt.textContent = d ? '🌙 Тёмная' : '☀️ Светлая';
-  localStorage.setItem('ai_dark', d ? '1' : '0');
-};
-
-let voiceOn = false;
-const voiceTxt = document.getElementById('voice-txt');
-document.getElementById('voice-btn').onclick = () => {
-  voiceOn = !voiceOn;
-  voiceTxt.textContent = voiceOn ? '🔊 Вкл' : '🔇 Выкл';
-  if (!voiceOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
-};
-function speak(t) {
-  if (!voiceOn || !('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(t);
-  u.lang = 'ru-RU';
-  window.speechSynthesis.speak(u);
-}
-
-document.getElementById('clear-btn').onclick = () => { chat.innerHTML = ''; addBot('Чат очищен.'); setMenu(false); };
-
-document.getElementById('add-qa').onclick = () => {
-  const q = document.getElementById('q-in').value.trim();
-  const a = document.getElementById('a-in').value.trim();
-  const kRaw = document.getElementById('k-in').value.trim();
-  if (!q || !a) return alert('Заполните вопрос и ответ!');
-  const k = kRaw ? kRaw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean) : [q.toLowerCase()];
-  const item = { q, a, k };
-  customQA.push(item); kb.push(item);
-  localStorage.setItem('ai_custom_qa', JSON.stringify(customQA));
-  document.getElementById('q-in').value = ''; document.getElementById('a-in').value = ''; document.getElementById('k-in').value = '';
-  setMenu(false);
-  addBot(`Запомнил: «${q}»`);
-};
+document.getElementById('clear-btn').onclick = () => { chat.innerHTML = ''; addBot('История чата очищена, но все выученные из интернета знания остались в памяти!'); setMenu(false); };
 
 const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 const micBtn = document.getElementById('mic-btn');
@@ -302,7 +153,7 @@ if (SpeechRec) {
   rec.onend = () => micBtn.classList.remove('rec');
 } else { micBtn.style.display = 'none'; }
 
-["Нарисуй неоновый город", "Расскажи шутку", "Расскажи интересный факт", "Что ты умеешь?"].forEach(txt => {
+["Что такое чёрная дыра", "Кто такой Альберт Эйнштейн", "Нарисуй космос", "Расскажи шутку"].forEach(txt => {
   const b = document.createElement('button');
   b.className = 'chip'; b.textContent = txt;
   b.onclick = () => send(txt);
@@ -310,58 +161,39 @@ if (SpeechRec) {
 });
 
 function addUser(t) {
-  const r = document.createElement('div'); r.className = 'row user';
-  r.innerHTML = `<div class="bubble"></div>`; r.querySelector('.bubble').textContent = t;
-  chat.appendChild(r); chat.scrollTop = chat.scrollHeight;
+[searchTopic.toLowerCase()] };
+learnedQA.push(newEntry);
+kb.push(newEntry);
+localStorage.setItem('ai_auto_learned', JSON.stringify(learnedQA));
+learnedCount.textContent = learnedQA.length;
+loadingRow.remove();
+addBot(shortAnswer, true);
+return;
 }
-function addBot(t) {
-  const r = document.createElement('div'); r.className = 'row bot';
-  r.innerHTML = `<div class="bubble"></div>`; r.querySelector('.bubble').textContent = t;
-  chat.appendChild(r); chat.scrollTop = chat.scrollHeight;
-  speak(t);
 }
-function drawImg(prompt) {
-  const r = document.createElement('div'); r.className = 'row bot';
-  r.innerHTML = `<div class="bubble">Рисую: <b>${prompt}</b>... ⏳</div>`;
-  const b = r.querySelector('.bubble');
-  chat.appendChild(r); chat.scrollTop = chat.scrollHeight;
-  const img = document.createElement('img');
-  img.className = 'gen-img';
-  img.src = `https://pollinations.ai{encodeURIComponent(prompt)}?width=512&height=512&seed=${Math.floor(Math.random()*99999)}&nologo=true`;
-  img.onload = () => { b.innerHTML = `Готово: <b>${prompt}</b>`; b.appendChild(img); chat.scrollTop = chat.scrollHeight; };
-  img.onerror = () => { b.textContent = 'Ошибка загрузки картинки. Попробуй ещё раз.'; };
+loadingRow.remove();
+addBot('Я поискал в интернете, но не нашёл точного определения. Попробуй переформулировать запрос короче!');
+} catch (e) {
+loadingRow.remove();
+addBot('Не удалось подключиться к сети для поиска. Проверь интернет-соединение.');
 }
-
-function findAns(q) {
-  const clean = q.toLowerCase().replace(/[^\wа-яё\s]/gi, '').trim();
-  const words = clean.split(/\s+/).filter(w => w.length > 1);
-  let best = null, max = 0;
-  kb.forEach(item => {
-    let s = 0;
-    const target = (item.q + ' ' + item.k.join(' ')).toLowerCase();
-    if (target.includes(clean)) s += 10;
-    item.k.forEach(kw => { if (clean.includes(kw.toLowerCase())) s += 5; });
-    words.forEach(w => { if (w.length > 2 && target.includes(w)) s += 2; });
-    if (s > max) { max = s; best = item; }
-  });
-  return (best && max >= 4) ? best.a : "Пока не знаю ответа. Нажми ⚙️ Настройки вверху, чтобы научить меня!";
 }
-
 function send(preset = null) {
-  const t = preset || inp.value.trim();
-  if (!t) return;
-  addUser(t);
-  if (!preset) inp.value = '';
-  if (t.toLowerCase().startsWith('нарисуй') || t.toLowerCase().startsWith('картинка')) {
-    const p = t.replace(/^(нарисуй|картинка)\s*/i, '').trim() || 'пейзаж';
-    setTimeout(() => drawImg(p), 200);
-    return;
-  }
-  setTimeout(() => addBot(findAns(t)), 250);
+const t = preset || inp.value.trim();
+if (!t) return;
+addUser(t);
+if (!preset) inp.value = '';
+if (t.toLowerCase().startsWith('нарисуй') || t.toLowerCase().startsWith('картинка')) {
+const p = t.replace(/^(нарисуй|картинка)\s*/i, '').trim() || 'пейзаж';
+setTimeout(() => drawImg(p), 200);
+return;
 }
-
+const localAnswer = findLocalAns(t);
+if (localAnswer) {
+setTimeout(() => addBot(localAnswer), 250);
+} else {
+learnFromInternet(t);
+}
+}
 document.getElementById('send-btn').onclick = () => send();
 inp.onkeypress = (e) => { if (e.key === 'Enter') send(); };
-</script>
-</body>
-</html>
