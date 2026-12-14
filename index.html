@@ -25,34 +25,15 @@
         }
         h1 { font-size: 22px; margin-bottom: 5px; color: var(--accent); text-align: center; }
         p.subtitle { font-size: 13px; color: #94a3b8; margin-top: 0; margin-bottom: 15px; text-align: center; }
-        .container {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            max-width: 600px;
-            width: 100%;
-        }
-        .card {
-            background: var(--card);
-            padding: 16px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-        }
+        .container { display: flex; flex-direction: column; gap: 15px; max-width: 600px; width: 100%; }
+        .card { background: var(--card); padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3); }
         h3 { margin-top: 0; font-size: 16px; }
         .controls { display: flex; flex-direction: column; gap: 12px; }
         .control-group { display: flex; flex-direction: column; gap: 6px; }
         label { font-size: 14px; color: #cbd5e1; display: flex; justify-content: space-between; }
         input[type="range"] { width: 100%; accent-color: var(--accent); height: 24px; }
         .buttons { display: flex; gap: 10px; margin-top: 5px; }
-        button {
-            flex: 1;
-            padding: 12px;
-            border: none;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-        }
+        button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
         .btn-primary { background: var(--accent); color: #0f172a; }
         .btn-danger { background: var(--danger); color: #0f172a; }
         canvas { width: 100%; height: 160px; background: #0b1120; border-radius: 8px; display: block; }
@@ -60,22 +41,14 @@
         th, td { padding: 8px; text-align: center; border-bottom: 1px solid #334155; }
         th { color: #94a3b8; font-weight: normal; }
         .test-panel { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 12px; }
-        .toggle-btn {
-            width: 55px; height: 55px; font-size: 22px; border-radius: 12px;
-            background: #334155; color: white; border: 2px solid #475569; flex: none;
-        }
+        .toggle-btn { width: 55px; height: 55px; font-size: 22px; border-radius: 12px; background: #334155; color: white; border: 2px solid #475569; flex: none; }
         .toggle-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
-        .result-box {
-            padding: 12px 20px; background: #0b1120; border-radius: 12px;
-            font-size: 20px; font-weight: bold; border: 2px solid #334155;
-        }
+        .result-box { padding: 12px 20px; background: #0b1120; border-radius: 12px; font-size: 20px; font-weight: bold; border: 2px solid #334155; }
     </style>
 </head>
 <body>
-
     <h1>Нейросеть с нуля (XOR)</h1>
     <p class="subtitle">Мобильная версия симулятора обучения</p>
-
     <div class="container">
         <div class="card">
             <h3>Управление обучением</h3>
@@ -93,26 +66,16 @@
                     <button class="btn-danger" id="reset-net">Сброс</button>
                 </div>
             </div>
-
             <h3 style="margin-top: 20px;">Ошибка (Loss): <span id="loss-display">0.5000</span></h3>
             <p style="font-size: 12px; color: #94a3b8; margin-top: -8px;">Эпох: <span id="epoch-display">0</span></p>
             <canvas id="lossChart"></canvas>
         </div>
-
         <div class="card">
             <h3>Проверка ответов сети</h3>
             <table>
-                <thead>
-                    <tr>
-                        <th>X1</th>
-                        <th>X2</th>
-                        <th>Цель</th>
-                        <th>Ответ сети</th>
-                    </tr>
-                </thead>
+                <thead><tr><th>X1</th><th>X2</th><th>Цель</th><th>Ответ сети</th></tr></thead>
                 <tbody id="truth-table"></tbody>
             </table>
-
             <h3 style="margin-top: 20px; text-align: center;">Ручной тест (нажмите на 0 или 1)</h3>
             <div class="test-panel">
                 <button class="toggle-btn" id="in1" onclick="toggleInput(0)">0</button>
@@ -123,7 +86,6 @@
             </div>
         </div>
     </div>
-
     <script>
         const sigmoid = x => 1 / (1 + Math.exp(-x));
         const dSigmoid = y => y * (1 - y);
@@ -169,19 +131,13 @@
                 const { hidden, output } = forward(data.in);
                 const error = data.out - output;
                 totalError += Math.abs(error);
-
                 const dOut = error * dSigmoid(output);
                 let dHidden = new Array();
-                for (let j = 0; j < 4; j++) {
-                    dHidden[j] = (dOut * wHO[j]) * dSigmoid(hidden[j]);
-                }
-
+                for (let j = 0; j < 4; j++) dHidden[j] = (dOut * wHO[j]) * dSigmoid(hidden[j]);
                 for (let j = 0; j < 4; j++) {
                     wHO[j] += hidden[j] * dOut * lr;
                     bH[j] += dHidden[j] * lr;
-                    for (let i = 0; i < 2; i++) {
-                        wIH[i][j] += data.in[i] * dHidden[j] * lr;
-                    }
+                    for (let i = 0; i < 2; i++) wIH[i][j] += data.in[i] * dHidden[j] * lr;
                 }
                 bO += dOut * lr;
             }
@@ -196,13 +152,10 @@
             canvas.width = canvas.offsetWidth;
             canvas.height = canvas.offsetHeight;
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-
             if (lossHistory.length < 2) return;
-
             ctx.strokeStyle = '#38bdf8';
             ctx.lineWidth = 2;
             ctx.beginPath();
-
             lossHistory.forEach((loss, idx) => {
                 const x = (idx / (lossHistory.length - 1)) * canvas.width;
                 const y = canvas.height - (loss * canvas.height * 1.8);
@@ -216,29 +169,18 @@
             document.getElementById('epoch-display').innerText = epoch;
             const currentLoss = lossHistory.length ? lossHistory[lossHistory.length - 1] : 0.5;
             document.getElementById('loss-display').innerText = currentLoss.toFixed(4);
-
-            const tbody = const btn = document.getElementById('in' + (idx + 1));
-
-
+            const tbody = document.getElementById('truth-table');
+            tbody.innerHTML = '';
             dataset.forEach(d => {
                 const pred = forward(d.in).output;
                 const isCorrect = Math.round(pred) === d.out;
                 const color = isCorrect ? '#4ade80' : '#f87171';
-                tbody.innerHTML += `
-                    <tr>
-                        <td>${d.in[0]}</td>
-                        <td>${d.in[1]}</td>
-                        <td><b>${d.out}</b></td>
-                        <td style="color: ${color}; font-weight: bold;">${pred.toFixed(4)}</td>
-                    </tr>
-                `;
+                tbody.innerHTML += '<tr><td>' + d.in[0] + '</td><td>' + d.in[1] + '</td><td><b>' + d.out + '</b></td><td style="color: ' + color + '; font-weight: bold;">' + pred.toFixed(4) + '</td></tr>';
             });
-
             const manualPred = forward(manualInputs).output;
             const outBox = document.getElementById('manual-out');
             outBox.innerText = manualPred.toFixed(3);
             outBox.style.color = manualPred > 0.5 ? '#4ade80' : '#38bdf8';
-
             drawChart();
         }
 
@@ -248,11 +190,39 @@
                 const steps = parseInt(document.getElementById('speed').value);
                 let loss = 0;
                 for (let i = 0; i < steps; i++) loss = trainStep(lr);
-
                 lossHistory.push(loss);
-                if (lossHistory.length > 200) lossHistory.shift();1. (updateUI(); ... loop();).
-                    loop(); 
-                </script>
+                if (lossHistory.length > 200) lossHistory.shift();
+                updateUI();
+            }
+            requestAnimationFrame(loop);
+        }
+
+        function toggleInput(idx) {
+            manualInputs[idx] = manualInputs[idx] === 0 ? 1 : 0;
+            const btn = document.getElementById('in' + (idx + 1));
+            btn.innerText = manualInputs[idx];
+            btn.classList.toggle('active', manualInputs[idx] === 1);
+            updateUI();
+        }
+
+        document.getElementById('lr').oninput = function(e) { document.getElementById('lr-val').innerText = e.target.value; };
+        document.getElementById('speed').oninput = function(e) { document.getElementById('speed-val').innerText = e.target.value; };
+        document.getElementById('toggle-train').onclick = function() {
+            isTraining = !isTraining;
+            this.innerText = isTraining ? 'Пауза' : 'Старт';
+            this.style.background = isTraining ? '#facc15' : '#38bdf8';
+        };
+        document.getElementById('reset-net').onclick = function() {
+            isTraining = false;
+            const btn = document.getElementById('toggle-train');
+            btn.innerText = 'Старт';
+            btn.style.background = '#38bdf8';
+            initNetwork();
+        };
+
+        initNetwork();
+        loop();
+    </script>
 </body>
 </html>
-updateUI(); ... loop();).
+
