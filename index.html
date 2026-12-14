@@ -76,7 +76,7 @@ input, textarea { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid
 </div>
 <script>
 var defSet = { name: 'ИИ-Друг', pin: '1234', user: '' };
-var defKB = [
+var defKB = new Array(
 { q: 'привет здравствуй ку здарова хай', a: 'Привет! Как настроение? | Здарова! О чём поболтаем?' },
 { q: 'как дела настроение жизнь', a: 'У меня всё супер! А у тебя как? | Отлично, готов болтать!' },
 { q: 'что делаешь занят', a: 'Болтаю с тобой и жду новых вопросов!' },
@@ -95,11 +95,11 @@ var defKB = [
 { q: 'дурак тупой глупый бот', a: 'Я ещё учусь! Зайди в Администратор и научи меня отвечать лучше.' },
 { q: 'спасибо благодарю души', a: 'Всегда пожалуйста! Обращайся.' },
 { q: 'пока свидания спокойной ночи', a: 'Пока-пока! Заходи ещё поболтать!' }
-];
+);
 
 var cfg = JSON.parse(localStorage.getItem('ai_cfg')) || defSet;
 var kb = JSON.parse(localStorage.getItem('ai_kb3')) || defKB;
-var unans = JSON.parse(localStorage.getItem('ai_unans')) || [];
+var unans = JSON.parse(localStorage.getItem('ai_unans')) || new Array();
 
 function save() {
 localStorage.setItem('ai_cfg', JSON.stringify(cfg));
@@ -183,7 +183,7 @@ var m = math(raw);
 if (m) return m;
 var w = c.split(' '), best = null, max = 0;
 for (var i = 0; i < kb.length; i++) {
-var iw = clean(kb[i].q).split(' '), cnt = 0;
+var iw = clean(kb.item(i) ? kb.item(i).q : kb[i].q).split(' '), cnt = 0;
 for (var j = 0; j < w.length; j++) {
 if (w[j].length > 1 && iw.indexOf(w[j]) !== -1) cnt++;
 }
@@ -220,7 +220,7 @@ function render() {
 var ul = document.getElementById('ulist');
 ul.innerHTML = '';
 if (unans.length === 0) {
-textContent = 'Новых вопросов нет';
+ul.textContent = 'Новых вопросов нет';
 } else {
 unans.forEach(function(item, i) {
 var row = document.createElement('div');
@@ -254,6 +254,7 @@ row.appendChild(btns);
 ul.appendChild(row);
 });
 }
+
 var kl = document.getElementById('klist');
 kl.innerHTML = '';
 kb.forEach(function(item, j) {
@@ -275,6 +276,7 @@ row.appendChild(bDel);
 kl.appendChild(row);
 });
 }
+
 document.getElementById('send').onclick = send;
 document.getElementById('inp').onkeypress = function(e) { if (e.key === 'Enter') send(); };
 document.getElementById('open-adm').onclick = function() {
@@ -320,8 +322,9 @@ save();
 render();
 alert('База обновлена!');
 };
+
 document.getElementById('title').textContent = cfg.name;
 typeMsg((cfg.user ? 'Привет, ' + cfg.user + '! ' : 'Привет! ') + 'Я ' + cfg.name + '. Напиши мне что-нибудь!');
-  </script>
+</script>
 </body>
 </html>
