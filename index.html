@@ -147,13 +147,16 @@ div.className = 'msg ai';
 box.appendChild(div);
 var index = 0;
 var timer = setInterval(function() {
-div.textContent += text.charAt(index);
 index++;
+div.textContent = text.slice(0, index) + ' ▍';
 box.scrollTop = box.scrollHeight;
-if (index >= text.length) { clearInterval(timer); }
-}, 20);
+if (index >= text.length) {
+clearInterval(timer);
+div.textContent = text;
 }
-function cleanText(str) { return str.toLowerCase().replace(/[^a-zа-яё0-9\s]/gi, '').trim(); }
+}, 40);
+}
+
 function pickRandom(str) {
 var parts = str.split('|');
 return parts[Math.floor(Math.random() * parts.length)].trim();
