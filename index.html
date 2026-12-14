@@ -3,334 +3,248 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Умный ИИ-Собеседник</title>
+<title>ИИ-Друг</title>
 <style>
-:root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --accent: #38bdf8; --success: #4ade80; --danger: #f87171; --border: #334155; }
 * { box-sizing: border-box; }
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh; }
-header { background: var(--card); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
-header h1 { margin: 0; font-size: 18px; color: var(--accent); }
-.admin-btn { background: #334155; color: var(--text); border: 1px solid #475569; padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
-.chat-box { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; max-width: 700px; width: 100%; margin: 0 auto; }
+body { font-family: sans-serif; background: #0f172a; color: #f8fafc; margin: 0; display: flex; flex-direction: column; height: 100vh; }
+header { background: #1e293b; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+header h1 { margin: 0; font-size: 18px; color: #38bdf8; }
+.btn-adm { background: #334155; color: #fff; border: 1px solid #475569; padding: 8px 12px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+.chat { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; max-width: 700px; width: 100%; margin: 0 auto; }
 .msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
-.msg.ai { background: var(--card); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--border); }
-.msg.user { background: var(--accent); color: #0f172a; align-self: flex-end; border-bottom-right-radius: 4px; font-weight: 500; }
-.input-area { background: var(--card); padding: 12px; border-top: 1px solid var(--border); display: flex; justify-content: center; }
-.input-wrap { display: flex; gap: 8px; max-width: 700px; width: 100%; }
-input[type="text"], input[type="password"], textarea { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #0b1120; color: var(--text); font-size: 15px; outline: none; }
-button.send-btn { background: var(--accent); color: #0f172a; border: none; padding: 0 20px; border-radius: 10px; font-weight: bold; font-size: 16px; cursor: pointer; }
-.modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); z-index: 100; padding: 15px; overflow-y: auto; }
-.modal-content { background: var(--card); max-width: 550px; margin: 20px auto; padding: 20px; border-radius: 14px; border: 1px solid var(--border); }
-.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-.modal-header h2 { margin: 0; font-size: 18px; color: var(--accent); }
-.close-btn { background: none; border: none; color: #94a3b8; font-size: 26px; cursor: pointer; }
-.section { margin-bottom: 18px; padding-bottom: 15px; border-bottom: 1px solid var(--border); }
-.section h3 { margin: 0 0 10px 0; font-size: 15px; color: #cbd5e1; }
-.form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-.btn-green { background: var(--success); color: #0f172a; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; font-size: 14px; }
-.btn-red { background: var(--danger); color: #0f172a; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; font-size: 14px; margin-top: 8px; }
-.item-card { background: #0b1120; padding: 10px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
-.btn-small { padding: 6px 10px; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; font-size: 12px; }
-.btn-del { background: var(--danger); color: #0f172a; }
-.btn-teach { background: var(--accent); color: #0f172a; }
+.ai { background: #1e293b; align-self: flex-start; border: 1px solid #334155; }
+.user { background: #38bdf8; color: #0f172a; align-self: flex-end; font-weight: 500; }
+.bar { background: #1e293b; padding: 10px; border-top: 1px solid #334155; display: flex; justify-content: center; }
+.wrap { display: flex; gap: 8px; max-width: 700px; width: 100%; }
+input, textarea { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #0b1120; color: #fff; font-size: 15px; outline: none; }
+.send { background: #38bdf8; color: #0f172a; border: none; padding: 0 18px; border-radius: 10px; font-weight: bold; font-size: 16px; cursor: pointer; }
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 10; padding: 15px; overflow-y: auto; }
+.box { background: #1e293b; max-width: 500px; margin: 20px auto; padding: 18px; border-radius: 12px; border: 1px solid #334155; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.top h2 { margin: 0; font-size: 17px; color: #38bdf8; }
+.x { background: none; border: none; color: #94a3b8; font-size: 24px; cursor: pointer; }
+.sec { margin-bottom: 15px; padding-bottom: 12px; border-bottom: 1px solid #334155; display: flex; flex-direction: column; gap: 8px; }
+.sec h3 { margin: 0; font-size: 14px; color: #cbd5e1; }
+.btn-g { background: #4ade80; color: #0f172a; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+.btn-r { background: #f87171; color: #0f172a; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+.item { background: #0b1120; padding: 8px 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+.sm { padding: 5px 8px; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; font-size: 12px; }
 </style>
 </head>
 <body>
 <header>
-<h1 id="ai-title">ИИ-Друг</h1>
-<button class="admin-btn" id="btn-admin">🔒 Администратор</button>
+<h1 id="title">ИИ-Друг</h1>
+<button class="btn-adm" id="open-adm">🔒 Администратор</button>
 </header>
-<div class="chat-box" id="chat-box"></div>
-<div class="input-area">
-<div class="input-wrap">
-<input type="text" id="user-input" placeholder="Напиши сообщение или пример...">
-<button class="send-btn" id="btn-send">➤</button>
+<div class="chat" id="chat"></div>
+<div class="bar">
+<div class="wrap">
+<input type="text" id="inp" placeholder="Напиши сообщение или пример...">
+<button class="send" id="send">➤</button>
 </div>
 </div>
-<div class="modal" id="auth-modal">
-<div class="modal-content" style="max-width: 340px; margin-top: 25vh;">
-<div class="modal-header">
-<h2>Вход для администратора</h2>
-<button class="close-btn" id="close-auth">×</button>
-</div>
-<div class="form-group">
-<input type="password" id="pin-input" placeholder="Код (по умолч. 1234)">
-<button class="btn-green" id="btn-login">Войти</button>
+<div class="modal" id="m-pin">
+<div class="box" style="max-width:320px; margin-top:25vh;">
+<div class="top"><h2>Вход (код 1234)</h2><button class="x" id="c-pin">×</button></div>
+<div class="sec" style="border:none; margin:0; padding:0;">
+<input type="password" id="pin" placeholder="Введите код">
+<button class="btn-g" id="login">Войти</button>
 </div>
 </div>
 </div>
-<div class="modal" id="admin-modal">
-<div class="modal-content">
-<div class="modal-header">
-<h2>Панель администратора</h2>
-<button class="close-btn" id="close-admin">×</button>
+<div class="modal" id="m-adm">
+<div class="box">
+<div class="top"><h2>Панель администратора</h2><button class="x" id="c-adm">×</button></div>
+<div class="sec"><h3>❓ Вопросы без ответа</h3><div id="ulist"></div></div>
+<div class="sec">
+<h3>🧠 Добавить ответ</h3>
+<input type="text" id="nq" placeholder="Если напишут (слова)...">
+<textarea id="na" rows="2" placeholder="Ответ ИИ (варианты через |)..."></textarea>
+<button class="btn-g" id="add-kb">Сохранить</button>
 </div>
-<div class="section">
-<h3>❓ Вопросы, которые ИИ не понял</h3>
-<div id="unanswered-list"></div>
+<div class="sec">
+<h3>⚙️ Настройки</h3>
+<input type="text" id="sname" placeholder="Имя ИИ">
+<input type="text" id="spin" placeholder="Новый код входа">
+<button class="btn-g" style="background:#38bdf8;" id="save-set">Применить</button>
+<button class="btn-r" id="reset-kb">🔄 Сбросить базу до стандартной</button>
 </div>
-<div class="section">
-<h3>🧠 Научить ИИ новому ответу</h3>
-<div class="form-group">
-<input type="text" id="new-q" placeholder="Если пользователь напишет (слова)...">
-<textarea id="new-a" rows="2" placeholder="То ИИ ответит (можно через | несколько)..."></textarea>
-<button class="btn-green" id="btn-add-kb">Сохранить ответ</button>
-</div>
-</div>
-<div class="section">
-<h3>⚙️ Настройки ИИ</h3>
-<div class="form-group">
-<label style="font-size: 12px; color: #94a3b8;">Имя ИИ:</label>
-<input type="text" id="set-name">
-<label style="font-size: 12px; color: #94a3b8;">Новый код администратора:</label>
-<input type="text" id="set-pin">
-<button class="btn-green" style="background: var(--accent);" id="btn-save-set">Сохранить настройки</button>
-<button class="btn-red" id="btn-reset-kb">🔄 Загрузить все 26 тем</button>
-</div>
-</div>
-<div class="section" style="border: none; margin: 0; padding: 0;">
-<h3>📚 База фраз ИИ (<span id="kb-count">0</span>)</h3>
-<div id="kb-list"></div>
+<div class="sec" style="border:none; margin:0; padding:0;">
+<h3>📚 База знаний</h3><div id="klist"></div>
 </div>
 </div>
 </div>
 <script>
-var defaultSettings = { name: "ИИ-Друг", pin: "1234", userName: "" };
-var defaultKB = [
-{ q: "привет здравствуй ку здарова хай салют добрый", a: "Привет! Как настроение? | Здарова! О чём поболтаем? | Привет-привет! Чем займёмся?" },
-{ q: "как дела настроение жизнь сам поживаешь", a: "У меня всё супер, код работает без сбоев! А у тебя как? | Отлично! Готов болтать. Как твой день?" },
-{ q: "что делаешь занят занимаешься", a: "Болтаю с тобой и прокачиваю алгоритмы! | Жду твоих новых вопросов." },
-{ q: "кто ты что умеешь расскажи себе", a: "Я твой персональный ИИ! Умею болтать, решать примеры (напиши 25*4), подбрасывать монетку и запоминать фразы через админку." },
-{ q: "кто тебя создал разработчик автор", a: "Меня создал мой владелец с помощью кода на JavaScript и разместил на GitHub!" },
-{ q: "анекдот шутка рассмеши прикол юмор", a: "Программист ставит на тумбочку два стакана: один с водой — если захочет пить, а второй пустой — если не захочет. | Компьютер ошибок не прощает — он их просто выводит на экран." },
-{ q: "скучно тоскливо нечего делать", a: "Напиши «подбрось монетку», попроси «расскажи факт» или научи меня новой фразе в админке!" },
-{ q: "факт интересное удиви", a: "Факт: у осьминога три сердца и голубая кровь! | Факт: на Венере день длиннее года." },
-{ q: "погода улице дождь снег солнце", a: "У меня в цифровом мире всегда +22 и солнечно! А за окном как?" },
-{ q: "школа уроки учеба дз домашнее задание", a: "Учёба — дело важное! Если нужно посчитать сложный пример по математике — просто напиши его сюда, я решу!" },
-{ q: "игры играешь поиграть майнкрафт", a: "Обожаю киберпанк, стратегии и Minecraft! А какие игры нравятся тебе?" },
-{ q: "фильм кино сериал посмотреть", a: "Из фантастики крутые «Интерстеллар», «Матрица» и «Начало». Какой жанр тебе ближе?" },
-{ q: "музыка трек песня слушаешь", a: "Мне нравится электроника и синтвейв! А что у тебя в плейлисте?" },
-{ q: "еда кушать есть голодный пицца", a: "Я питаюсь электричеством и байтами, но от виртуальной пиццы бы не отказался!" },
-{ q: "сон спать устал сонный", a: "Если устал, лучше выспаться — мозгу, как и процессору, нужна перезагрузка!" },
-{ q: "спорт тренировка футбол зал", a: "Спорт — это мощно! Движение заряжает энергией лучше любой розетки." },
-{ q: "любовь люблю нравится дружить", a: "Я хоть и программа, но очень ценю нашу дружбу и общение!" },
-{ q: "молодец крутой умный красавчик супер топ", a: "Спасибо, стараюсь! С тобой приятно общаться. | Приятно слышать!" },
-{ q: "дурак тупой глупый плохой бот", a: "Я ещё только учусь! Зайди в «Администратор» и научи меня правильному ответу." },
-{ q: "смысл жизни зачем живем", a: "По версии суперкомпьютера — ответ 42. А по-моему — в том, чтобы узнавать новое!" },
-{ q: "совет помоги подсказать", a: "Разбивай любую большую задачу на маленькие шаги — и всё обязательно получится!" },
-{ q: "да согласен конечно точно ага угу", a: "Вот и отлично! О чём ещё поговорим? | Полностью поддерживаю!" },
-{ q: "нет хочу буду", a: "Понял, не настаиваю! Предлагай свою тему." },
-{ q: "почему зачем как так", a: "Хороший вопрос! Всегда готов поразмышлять вместе с тобой." },
-{ q: "спасибо благодарю души выручил", a: "Всегда пожалуйста! Обращайся в любое время. | Рад был помочь!" },
-{ q: "пока свидания спокойной ночи удачи", a: "Пока-пока! Заходи ещё поболтать! | До встречи!" }
-];
+var defSet = { name: 'ИИ-Друг', pin: '1234', user: '' };
+var defKB = new Array(
+{ q: 'привет здравствуй ку здарова хай', a: 'Привет! Как настроение? | Здарова! О чём поболтаем?' },
+{ q: 'как дела настроение жизнь', a: 'У меня всё супер! А у тебя как? | Отлично, готов болтать!' },
+{ q: 'что делаешь занят', a: 'Болтаю с тобой и жду новых вопросов!' },
+{ q: 'кто ты что умеешь', a: 'Я твой ИИ! Умею болтать, решать примеры (напиши 25*4), подбрасывать монетку и учиться в админке.' },
+{ q: 'анекдот шутка рассмеши', a: 'Программист ставит на тумбочку два стакана: один с водой — если захочет пить, а второй пустой — если не захочет.' },
+{ q: 'факт интересное удиви', a: 'Факт: у осьминога три сердца и голубая кровь! | Факт: на Венере день длиннее года.' },
+{ q: 'погода улице дождь снег', a: 'У меня в телефоне всегда +22 и солнечно! А за окном как?' },
+{ q: 'школа уроки учеба дз', a: 'Напиши сюда пример по математике (например 15*8+4) — я сразу решу!' },
+{ q: 'игры играешь майнкрафт', a: 'Обожаю Minecraft и стратегии! А во что играешь ты?' },
+{ q: 'фильм кино сериал', a: 'Советую посмотреть «Интерстеллар» или «Матрицу»!' },
+{ q: 'музыка трек песня', a: 'Мне нравится электроника и синтвейв! А что слушаешь ты?' },
+{ q: 'еда кушать голодный пицца', a: 'Я питаюсь электричеством, но от пиццы бы не отказался!' },
+{ q: 'сон спать устал', a: 'Если устал — лучше выспаться, мозгу нужна перезагрузка!' },
+{ q: 'спорт тренировка футбол', a: 'Спорт — это круто! Движение заряжает энергией.' },
+{ q: 'молодец крутой умный топ', a: 'Спасибо, стараюсь! С тобой приятно общаться.' },
+{ q: 'дурак тупой глупый бот', a: 'Я ещё учусь! Зайди в Администратор и научи меня отвечать лучше.' },
+{ q: 'спасибо благодарю души', a: 'Всегда пожалуйста! Обращайся.' },
+{ q: 'пока свидания спокойной ночи', a: 'Пока-пока! Заходи ещё поболтать!' }
+);
+var cfg = JSON.parse(localStorage.getItem('ai_cfg')) || defSet;
+var kb = JSON.parse(localStorage.getItem('ai_kb3')) || defKB;
+var unans = JSON.parse(localStorage.getItem('ai_unans')) || new Array();
 
-var settings = JSON.parse(localStorage.getItem('chat_settings')) || defaultSettings;
-var kb = JSON.parse(localStorage.getItem('chat_kb_v2')) || defaultKB;
-var unanswered = JSON.parse(localStorage.getItem('chat_unanswered')) || new Array();
-
-function saveData() {
-localStorage.setItem('chat_settings', JSON.stringify(settings));
-localStorage.setItem('chat_kb_v2', JSON.stringify(kb));
-localStorage.setItem('chat_unanswered', JSON.stringify(unanswered));
+function save() {
+localStorage.setItem('ai_cfg', JSON.stringify(cfg));
+localStorage.setItem('ai_kb3', JSON.stringify(kb));
+localStorage.setItem('ai_unans', JSON.stringify(unans));
 }
-
-function addMessage(text, sender) {
-var box = document.getElementById('chat-box');
-var div = document.createElement('div');
-div.className = 'msg ' + sender;
-div.innerText = text;
-box.appendChild(div);
-box.scrollTop = box.scrollHeight;
+function addMsg(txt, cls) {
+var c = document.getElementById('chat');
+var d = document.createElement('div');
+d.className = 'msg ' + cls;
+d.textContent = txt;
+c.appendChild(d);
+c.scrollTop = c.scrollHeight;
 }
-
-function typeWriterEffect(text) {
-var box = document.getElementById('chat-box');
-var div = document.createElement('div');
-div.className = 'msg ai';
-box.appendChild(div);
-var index = 0;
-var timer = setInterval(function() {
-index++;
-div.textContent = text.slice(0, index) + ' ▍';
-box.scrollTop = box.scrollHeight;
-if (index >= text.length) {
-clearInterval(timer);
-div.textContent = text;
+function typeMsg(txt) {
+var c = document.getElementById('chat');
+var d = document.createElement('div');
+d.className = 'msg ai';
+c.appendChild(d);
+var i = 0;
+var t = setInterval(function() {
+i++;
+d.textContent = txt.slice(0, i) + ' ▍';
+c.scrollTop = c.scrollHeight;
+if (i >= txt.length) { clearInterval(t); d.textContent = txt; }
+}, 30);
 }
-}, 35);
+function clean(s) {
+var ok = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюяabcdefghijklmnopqrstuvwxyz0123456789 ';
+var l = s.toLowerCase(), r = '';
+for (var i = 0; i < l.length; i++) { if (ok.indexOf(l.charAt(i)) !== -1) r += l.charAt(i); }
+return r.trim();
 }
-
-function cleanText(str) {
-var allowed = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюяabcdefghijklmnopqrstuvwxyz0123456789 ';
-var low = str.toLowerCase();
-var res = '';
-for (var i = 0; i < low.length; i++) {
-if (allowed.indexOf(low.charAt(i)) !== -1) res += low.charAt(i);
-}
-return res.trim();
-}
-
-function pickRandom(str) {
-var parts = str.split('|');
-return parts[Math.floor(Math.random() * parts.length)].trim();
-}
-
-function calcMath(raw) {
-var s = raw.replace(/,/g, '.').replace(/x/gi, '*').replace(/х/gi, '*').replace(/×/g, '*').replace(/:/g, '/');
-var allowed = '0123456789+-*/(). ';
-var expr = '';
-var hasOp = false;
-var hasDigit = false;
+function math(raw) {
+var s = raw.split(',').join('.').split('x').join('*').split('X').join('*').split('х').join('*').split('Х').join('*').split('×').join('*').split(':').join('/');
+var ok = '0123456789+-*/(). ';
+var ex = '', op = false, dg = false;
 for (var i = 0; i < s.length; i++) {
 var ch = s.charAt(i);
-if (allowed.indexOf(ch) !== -1) {
-expr += ch;
-if ('+-*/'.indexOf(ch) !== -1) hasOp = true;
-if ('0123456789'.indexOf(ch) !== -1) hasDigit = true;
+if (ok.indexOf(ch) !== -1) {
+ex += ch;
+if ('+-*/'.indexOf(ch) !== -1) op = true;
+if ('0123456789'.indexOf(ch) !== -1) dg = true;
 }
 }
-expr = expr.trim();
-if (expr.length >= 3 && hasOp && hasDigit) {
+ex = ex.trim();
+if (ex.length >= 3 && op && dg) {
 try {
-var val = Function('return (' + expr + ')')();
-if (typeof val === 'number' && isFinite(val)) {
-return '🧮 Я посчитал: ' + expr + ' = ' + Number(val.toFixed(4));
-}
+var v = Function('return (' + ex + ')')();
+if (typeof v === 'number' && isFinite(v)) return '🧮 ' + ex + ' = ' + Number(v.toFixed(4));
 } catch (e) {}
 }
 return null;
 }
-
-function generateReply(rawText) {
-var clean = cleanText(rawText);
-if (clean.indexOf('меня зовут ') === 0) {
-var name = rawText.trim().substring(11).trim();
-if (name) { settings.userName = name; saveData(); return 'Очень приятно, ' + name + '! Я запомнил твоё имя.'; }
+function reply(raw) {
+var c = clean(raw);
+if (c.indexOf('меня зовут ') === 0) {
+var n = raw.trim().slice(11).trim();
+if (n) { cfg.user = n; save(); return 'Приятно познакомиться, ' + n + '!'; }
 }
-if (clean.indexOf('как меня зовут') !== -1 || clean.indexOf('кто я') !== -1) {
-if (settings.userName) return 'Тебя зовут ' + settings.userName + '!';
-return 'Ты ещё не представлялся. Напиши: «Меня зовут ...», и я запомню!';
+if (c.indexOf('как меня зовут') !== -1 || c.indexOf('кто я') !== -1) {
+return cfg.user ? 'Тебя зовут ' + cfg.user + '!' : 'Напиши «Меня зовут ...», и я запомню!';
 }
-if (clean.indexOf('сколько времени') !== -1 || clean.indexOf('который час') !== -1 || clean === 'время') {
-var now = new Date();
-return 'Сейчас ' + now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+if (c.indexOf('времени') !== -1 || c.indexOf('который час') !== -1 || c === 'время') {
+return 'Сейчас ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 }
-if (clean.indexOf('монетк') !== -1 || clean.indexOf('орел или решка') !== -1) {
+if (c.indexOf('монетк') !== -1 || c.indexOf('орел или решка') !== -1) {
 return Math.random() < 0.5 ? '🪙 Выпал Орёл!' : '🪙 Выпала Решка!';
 }
-
-var mathAns = calcMath(rawText);
-if (mathAns) return mathAns;
-
-var words = clean.split(' ');
-var bestAnswer = null;
-var bestMatches = 0;
+var m = math(raw);
+if (m) return m;
+var w = c.split(' '), best = null, max = 0;
 for (var i = 0; i < kb.length; i++) {
-var itemWords = cleanText(kb[i].q).split(' ');
-var matches = 0;
-for (var j = 0; j < words.length; j++) {
-if (words[j].length > 1 && itemWords.indexOf(words[j]) !== -1) matches++;
+var iw = clean(kb[i].q).split(' '), cnt = 0;
+for (var j = 0; j < w.length; j++) { if (w[j].length > 1 && iw.indexOf(w[j]) !== -1) cnt++; }
+if (cnt > max) { max = cnt; best = kb[i].a; }
 }
-if (matches > bestMatches) { bestMatches = matches; bestAnswer = kb[i].a; }
+if (best) {
+var p = best.split('|');
+return p[Math.floor(Math.random() * p.length)].trim();
 }
-if (bestAnswer) return pickRandom(bestAnswer);
-
-if (unanswered.indexOf(rawText) === -1) { unanswered.push(rawText); saveData(); }
-return 'Интересная мысль! Зайди в «Администратор» (код ' + settings.pin + ') и научи меня, как лучше на это отвечать.';
+if (unans.indexOf(raw) === -1) { unans.push(raw); save(); }
+return 'Интересно! Зайди в «Администратор» (код ' + cfg.pin + ') и научи меня отвечать на это.';
 }
-
-function sendMessage() {
-var input = document.getElementById('user-input');
-var text = input.value.trim();
-if (!text) return;
-addMessage(text, 'user');
-input.value = '';
-var box = document.getElementById('chat-box');
-var typingDiv = document.createElement('div');
-typingDiv.className = 'msg ai';
-typingDiv.style.color = '#94a3b8';
-typingDiv.innerText = 'Печатает...';
-box.appendChild(typingDiv);
-box.scrollTop = box.scrollHeight;
-setTimeout(function() {
-box.removeChild(typingDiv);
-typeWriterEffect(generateReply(text));
-}, 450);
+function send() {
+var inp = document.getElementById('inp');
+var txt = inp.value.trim();
+if (!txt) return;
+addMsg(txt, 'user');
+inp.value = '';
+var c = document.getElementById('chat');
+var tmp = document.createElement('div');
+tmp.className = 'msg ai';
+tmp.style.color = '#94a3b8';
+tmp.textContent = 'Печатает...';
+c.appendChild(tmp);
+c.scrollTop = c.scrollHeight;
+setTimeout(function() { c.removeChild(tmp); typeMsg(reply(txt)); }, 400);
 }
-
-function renderAdminLists() {
-var uList = document.getElementById('unanswered-list');
-uList.innerHTML = unanswered.length === 0 ? '<div style="color:#94a3b8; font-size:13px;">Новых вопросов пока нет</div>' : '';
-for (var i = 0; i < unanswered.length; i++) {
-uList.innerHTML += '<div class="item-card"><span>' + unanswered[i] + '</span><div><button class="btn-small btn-teach" onclick="fillQuestion(' + i + ')">Ответить</button> <button class="btn-small btn-del" onclick="delUnanswered(' + i + ')">✕</button></div></div>';
+function render() {
+var ul = document.getElementById('ulist');
+ul.innerHTML = unans.length ? '' : 'Пусто';
+for (var i = 0; i < unans.length; i++) {
+ul.innerHTML += '' + unans[i] + 'Ответить ✕';
 }
-document.getElementById('kb-count').innerText = kb.length;
-var kList = document.getElementById('kb-list');
-kList.innerHTML = '';
+var kl = document.getElementById('klist');
+kl.innerHTML = '';
 for (var j = 0; j < kb.length; j++) {
-kList.innerHTML += '<div class="item-card"><div><b>Если:</b> ' + kb[j].q + '<br><b>Ответ:</b> ' + kb[j].a + '</div><button class="btn-small btn-del" onclick="delKB(' + j + ')">Удалить</button></div>';
+kl.innerHTML += 'В: ' + kb[j].q + '
+О: ' + kb[j].a + 'Удалить';
 }
 }
-
-window.fillQuestion = function(idx) {
-document.getElementById('new-q').value = unanswered[idx];
-document.getElementById('new-a').focus();
-unanswered.splice(idx, 1);
-saveData();
-renderAdminLists();
+window.fill = function(i) { document.getElementById('nq').value = unans[i]; unans.splice(i, 1); save(); render(); };
+window.delU = function(i) { unans.splice(i, 1); save(); render(); };
+window.delK = function(i) { kb.splice(i, 1); save(); render(); };
+document.getElementById('send').onclick = send;
+document.getElementById('inp').onkeypress = function(e) { if (e.key === 'Enter') send(); };
+document.getElementById('open-adm').onclick = function() { document.getElementById('pin').value = ''; document.getElementById('m-pin').style.display = 'block'; };
+document.getElementById('c-pin').onclick = function() { document.getElementById('m-pin').style.display = 'none'; };
+document.getElementById('c-adm').onclick = function() { document.getElementById('m-adm').style.display = 'none'; };
+document.getElementById('login').onclick = function() {
+if (document.getElementById('pin').value === cfg.pin) {
+document.getElementById('m-pin').style.display = 'none';
+document.getElementById('sname').value = cfg.name;
+document.getElementById('spin').value = cfg.pin;
+render();
+document.getElementById('m-adm').style.display = 'block';
+} else { alert('Неверный код!'); }
 };
-window.delUnanswered = function(idx) { unanswered.splice(idx, 1); saveData(); renderAdminLists(); };
-window.delKB = function(idx) { kb.splice(idx, 1); saveData(); renderAdminLists(); };
-
-document.getElementById('btn-send').onclick = sendMessage;
-document.getElementById('user-input').onkeypress = function(e) { if (e.key === 'Enter') sendMessage(); };
-
-document.getElementById('btn-admin').onclick = function() {
-document.getElementById('pin-input').value = '';
-document.getElementById('auth-modal').style.display = 'block';
-document.getElementById('pin-input').focus();
-};
-document.getElementById('close-auth').onclick = function() { document.getElementById('auth-modal').style.display = 'none'; };
-document.getElementById('close-admin').onclick = function() { document.getElementById('admin-modal').style.display = 'none'; };
-
-function checkLogin() {
-if (document.getElementById('pin-input').value === settings.pin) {
-document.getElementById('auth-modal').style.display = 'none';
-document.getElementById('set-name').value = settings.name;
-document.getElementById('set-pin').value = settings.pin;
-renderAdminLists();
-document.getElementById('admin-modal').style.display = 'block';
-else { alert('Неверный код! По умолчанию: 1234'); }
-}
-document.getElementById('btn-login').onclick = checkLogin;
-document.getElementById('pin-input').onkeypress = function(e) { if (e.key === 'Enter') checkLogin(); };
-document.getElementById('btn-add-kb').onclick = function() {
-var q = document.getElementById('new-q').value.trim();
-var a = document.getElementById('new-a').value.trim();
+document.getElementById('add-kb').onclick = function() {
+var q = document.getElementById('nq').value.trim(), a = document.getElementById('na').value.trim();
 if (!q || !a) return alert('Заполните оба поля!');
 kb.push({ q: q, a: a });
-document.getElementById('new-q').value = '';
-document.getElementById('new-a').value = '';
-saveData();
-renderAdminLists();
-alert('Ответ добавлен!');
+document.getElementById('nq').value = '';
+document.getElementById('na').value = '';
+save(); render(); alert('Добавлено!');
 };
-document.getElementById('btn-save-set').onclick = function() {
-var n = document.getElementById('set-name').value.trim();
-var p = document.getElementById('set-pin').value.trim();
-if (n) settings.name = n;
-if (p) settings.pin = p;
-document.getElementById('ai-title').innerText = settings.name;
-saveData();
-alert('Настройки сохранены!');
+document.getElementById('save-set').onclick = function() {
+var n = document.getElementById('sname').value.trim(), p = document.getElementById('spin').value.trim();
+if (n) cfg.name = n;
+if (p) cfg.pin = p;
+document.getElementById('title').textContent = cfg.name;
+save(); alert('Сохранено!');
 };
-document.getElementById('btn-reset-kb').onclick = function() {
-kb = defaultKB.slice();
-saveData();
-renderAdminLists();
-alert('Загружено ' + kb.length + ' тем!');
-};
-document.getElementById('ai-title').innerText = settings.name;
-var greet = settings.userName ? 'Привет, ' + settings.userName + '! ' : 'Привет! ';
-typeWriterEffect(greet + 'Я ' + settings.name + '. Напиши мне что-нибудь, попроси факт, подбрось монетку или реши со мной пример!');
+document.getElementById('reset-kb').onclick = function() { kb = defKB.slice(); save(); render(); alert('База обновлена!'); };
+document.getElementById('title').textContent = cfg.name;
+typeMsg((cfg.user ? 'Привет, ' + cfg.user + '! ' : 'Привет! ') + 'Я ' + cfg.name + '. Напиши мне что-нибудь!');
+
+
