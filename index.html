@@ -106,7 +106,7 @@ var defaultKB = [
 { q: "скучно тоскливо нечего делать", a: "Напиши «подбрось монетку», попроси «расскажи факт» или научи меня новой фразе в админке!" },
 { q: "факт интересное удиви", a: "Факт: у осьминога три сердца и голубая кровь! | Факт: на Венере день длиннее года." },
 { q: "погода улице дождь снег солнце", a: "У меня в цифровом мире всегда +22 и солнечно! А за окном как?" },
-{ q: "школа уроки учеба дз домашнее задание", a: "Учёба — дело важное! Если нужно посчитать пример по математике — просто напиши его сюда, я решу!" },
+{ q: "школа уроки учеба дз домашнее задание", a: "Учёба — дело важное! Если нужно посчитать сложный пример по математике — просто напиши его сюда, я решу!" },
 { q: "игры играешь поиграть майнкрафт", a: "Обожаю киберпанк, стратегии и Minecraft! А какие игры нравятся тебе?" },
 { q: "фильм кино сериал посмотреть", a: "Из фантастики крутые «Интерстеллар», «Матрица» и «Начало». Какой жанр тебе ближе?" },
 { q: "музыка трек песня слушаешь", a: "Мне нравится электроника и синтвейв! А что у тебя в плейлисте?" },
@@ -126,7 +126,7 @@ var defaultKB = [
 ];
 var settings = JSON.parse(localStorage.getItem('chat_settings')) || defaultSettings;
 var kb = JSON.parse(localStorage.getItem('chat_kb_v2')) || defaultKB;
-var unanswered = JSON.parse(localStorage.getItem('chat_unanswered')) || new Array();
+var unanswered = JSON.parse(localStorage.getItem('chat_unanswered')) || [];
 function saveData() {
 localStorage.setItem('chat_settings', JSON.stringify(settings));
 localStorage.setItem('chat_kb_v2', JSON.stringify(kb));
@@ -175,8 +175,8 @@ return 'Сейчас ' + now.toLocaleTimeString('ru-RU', { hour: '2-digit', minu
 if (clean.indexOf('монетк') !== -1 || clean.indexOf('орел или решка') !== -1) {
 return Math.random() < 0.5 ? '🪙 Выпал Орёл!' : '🪙 Выпала Решка!';
 }
-var mathExpr = rawText.replace(/,/g, '.').replace(/x|х|×/gi, '*').replace(/:/g, '/').replace(/[^0-9+\-*/().\s]/g, '').trim();
-if (mathExpr.length >= 3 && /[+\-*/]/.test(mathExpr) && /\d/.test(mathExpr)) {
+var mathExpr = rawText.replace(/,/g, '.').replace(/x|х|×/gi, '*').replace(/:/g, '/').replace(/[^0-9+*/().\s-]/g, '').trim();
+if (mathExpr.length >= 3 && /[+*/-]/.test(mathExpr) && /\d/.test(mathExpr)) {
 try {
 var res = Function('"use strict";return (' + mathExpr + ')')();
 if (typeof res === 'number' && isFinite(res)) {
