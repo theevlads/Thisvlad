@@ -175,9 +175,8 @@ return 'Сейчас ' + now.toLocaleTimeString('ru-RU', { hour: '2-digit', minu
 if (clean.indexOf('монетк') !== -1 || clean.indexOf('орел или решка') !== -1) {
 return Math.random() < 0.5 ? '🪙 Выпал Орёл!' : '🪙 Выпала Решка!';
 }
-var mathExpr = rawText.replace(/,/g, '.').replace(/x|х|×/gi, '*').replace(/:/g, '/').replace(/[^0-9+*/().\s-]/g, '').trim();
-if (mathExpr.length >= 3 && /[+*/-]/.test(mathExpr) && /\d/.test(mathExpr)) {
-try {
+var mathExpr = rawText.replace(/,/g, '.').replace(/x|х|×/gi, '*').replace(/:/g, '/').replace(/[^0-9+*.()\s-]/g, '').trim();
+if (mathExpr.length >= 3 && /\d/.test(mathExpr) && (mathExpr.indexOf('+') !== -1 || mathExpr.indexOf('-') !== -1 || mathExpr.indexOf('*') !== -1 || mathExpr.indexOf('/') !== -1)) {
 var res = Function('"use strict";return (' + mathExpr + ')')();
 if (typeof res === 'number' && isFinite(res)) {
 return '🧮 Я посчитал: ' + mathExpr + ' = ' + Number(res.toFixed(4));
