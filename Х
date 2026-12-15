@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Toolset</title>
+<style>
+  body { background: #111; color: #eee; font-family: monospace; max-width: 900px; margin: 20px auto; padding: 0 15px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  button { background: #222; color: #eee; border: 1px solid #444; padding: 8px 14px; cursor: pointer; font-family: inherit; }
+  button.active { background: #0066cc; border-color: #0088ff; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  textarea, pre { width: 100%; height: 350px; background: #181818; color: #0f0; border: 1px solid #333; padding: 12px; box-sizing: border-box; font-family: inherit; font-size: 14px; margin: 0; white-space: pre-wrap; overflow-y: auto; }
+  textarea { color: #fff; resize: none; }
+  #status { color: #fa0; margin-left: auto; align-self: center; }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <button id="initBtn">1. ЗАГРУЗИТЬ ЯДРО</button>
+  <button class="mode active" data-m="code">КОД</button>
+  <button class="mode" data-m="tr">ПЕРЕВОД</button>
+  <button class="mode" data-m="sum">СЖАТИЕ</button>
+  <button class="mode" data-m="math">ЗАДАЧА</button>
+  <button class="mode" data-m="qa">ФАКТ</button>
+  <span id="status">ОФЛАЙН</span>
+</div>
+
+<div class="grid">
+  <textarea id="inp" placeholder="Входные данные..."></textarea>
+  <pre id="out">Результат...</pre>
+</div>
+
+<div class="bar" style="margin-top:12px;">
+  <button id="runBtn" disabled>2. ВЫПОЛНИТЬ</button>
+  <button id="copyBtn">КОПИРОВАТЬ</button>
+  <button id="clrBtn">ОЧИСТИТЬ</button>
+</div>
+
+<script type="module">
+let pipe = null;
+let mode = 'code';
+
+const sysRules = {
+  code: "Output ONLY raw working code without any greetings, markdown explanations, or chatter.",
+  tr: "Translate the text between Russian and English. Output ONLY the translation, nothing else.",
+  sum: "Summarize the text in 3 short bullet points in Russian. No intro or outro.",
+  math: "Solve the problem step-by-step in Russian and write 'Ответ: ...' at the end. No chatter.",
+  qa: "Provide a concise, purely factual answer in Russian. No greetings or conversational filler."
+};
+
+document.querySelectorAll('.mode').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.mode').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    mode = b.dataset.m;
+  };
+});
+
+const status = document.getElementById('status');
+const initBtn = document.getElementById('initBtn');
+const runBtn = document.getElementById('runBtn');
+const inp = document.getElementById('inp');
+const out = document.getElementById('out');
+
+initBtn.onclick = async () => {
+  initBtn.disabled = true;
+  status.textContent = "ПОДКЛЮЧЕНИЕ...";
+  try {
+    const libUrl = ['https://', 'cdn.jsdelivr.net/npm/', '@huggingface/transformers@3.4.0'].join('');
+    const { pipeline, env } = await import(libUrl);
+    env.allowLocalModels = false;
+
+    status.textContent = "ЗАГРУЗКА...";
+    pipe = await pipeline('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', {
+      dtype: 'q4',
+      device: navigator.gpu ? 'webgpu' : 'wasm',
+      progress_callback: p => { if (p.status === 'progress') status.textContent = Math.round(p.progress) + '%'; }
+    });
+    status.textContent = "ГОТОВО";
+    runBtn.disabled = false;
+  } catch (e) {
+    status.textContent = "ОШИБКА";
+    out.textContent = e.message;
+    initBtn.disabled = false;
+  }
+};
+
+runBtn.onclick = async () => {
+  if (!inp.value.trim() || !pipe) return;
+  runBtn.disabled = true;
+  out.textContent = "ОБРАБОТКА...";
+  try {
+    const messages = [
+      { role: 'system', content: sysRules[mode] },
+      { role: 'user', content: inp.value.trim() }
+    ];
+    const res = await pipe(messages, {
+      max_new_tokens: 350,
+      temperature: 0.2,
+      do_sample: true
+    });
+    out.textContent = res[0].generated_text.at(-1).content.trim();
+  } catch (e) {
+    out.textContent = "Ошибка: " + e.message;
+  }
+  runBtn.disabled = false;
+};
+
+document.getElementById('copyBtn').onclick = () => {
+  navigator.clipboard.writeText(out.textContent);
+};
+
+document.getElementById('clrBtn').onclick = () => {
+  inp.value = '';
+  out.textContent = '';
+};
+</script>
+</body>
+</html>
