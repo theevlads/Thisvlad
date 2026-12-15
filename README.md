@@ -308,3 +308,4 @@
 
 </body>
 </html>
+import { pipeline, env } from 'https://jsdelivr.net';
