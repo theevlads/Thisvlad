@@ -3,402 +3,308 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aether AI — Автономный Веб-Интеллект</title>
+    <title>Local Neural Engine — ИИ в браузере</title>
     <style>
         :root {
-            --bg-gradient: radial-gradient(circle at 15% 15%, #0f292e 0%, #090d16 55%, #05070c 100%);
-            --glass-bg: rgba(255, 255, 255, 0.04);
-            --glass-border: rgba(255, 255, 255, 0.09);
-            --accent: #10b981;
-            --accent-glow: rgba(16, 185, 129, 0.25);
-            --text-primary: #f1f5f9;
-            --text-secondary: #94a3b8;
-            --user-bubble: linear-gradient(135deg, #059669, #0d9488);
+            --bg: #0c0d10;
+            --panel: #16181d;
+            --border: #262932;
+            --accent: #f59e0b;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
         }
-
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: 'Segoe UI', system-ui, sans-serif;
         }
-
         body {
-            background: var(--bg-gradient);
-            color: var(--text-primary);
+            background-color: var(--bg);
+            color: var(--text);
             height: 100vh;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
         }
-
         header {
-            padding: 16px 28px;
+            padding: 16px 24px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid var(--glass-border);
-            background: rgba(9, 13, 22, 0.7);
-            backdrop-filter: blur(12px);
-            z-index: 10;
         }
-
-        .brand {
+        .title {
+            font-weight: 700;
+            font-size: 17px;
             display: flex;
             align-items: center;
             gap: 10px;
-            font-weight: 600;
-            font-size: 18px;
         }
-
-        .status-dot {
-            width: 9px;
-            height: 9px;
-            background-color: var(--accent);
-            border-radius: 50%;
-            box-shadow: 0 0 10px var(--accent);
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.5; transform: scale(1.2); }
-        }
-
-        .clear-btn {
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            color: var(--text-secondary);
-            padding: 7px 14px;
-            border-radius: 20px;
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .clear-btn:hover {
-            color: var(--text-primary);
-            border-color: var(--accent);
-        }
-
-        .chat-viewport {
-            flex: 1;
-            overflow-y: auto;
-            padding: 24px 16px 120px 16px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .chat-stream {
-            width: 100%;
-            max-width: 740px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .hero {
-            text-align: center;
-            margin-top: 10vh;
-            padding: 20px;
-        }
-
-        .hero-icon {
-            width: 56px;
-            height: 56px;
-            margin: 0 auto 18px;
-            border-radius: 16px;
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 26px;
-            box-shadow: 0 8px 32px var(--accent-glow);
-        }
-
-        .hero h1 {
-            font-size: 28px;
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-
-        .hero p {
-            color: var(--text-secondary);
-            font-size: 15px;
-            max-width: 480px;
-            margin: 0 auto 24px;
-            line-height: 1.5;
-        }
-
-        .pills {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .pill {
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            color: var(--text-primary);
-            padding: 9px 16px;
-            border-radius: 24px;
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .pill:hover {
-            background: rgba(16, 185, 129, 0.12);
-            border-color: var(--accent);
-            transform: translateY(-1px);
-        }
-
-        .msg-wrapper {
-            display: flex;
-            flex-direction: column;
-            width: 100%;
-        }
-
-        .msg-user {
-            align-self: flex-end;
-            background: var(--user-bubble);
-            color: #fff;
-            padding: 12px 18px;
-            border-radius: 20px 20px 4px 20px;
-            max-width: 78%;
-            font-size: 15px;
-            line-height: 1.5;
-        }
-
-        .msg-ai {
-            align-self: flex-start;
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            backdrop-filter: blur(10px);
-            padding: 18px 22px;
-            border-radius: 4px 20px 20px 20px;
-            width: 100%;
-            font-size: 15px;
-            line-height: 1.65;
-        }
-
-        .ai-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
+        .badge {
             font-size: 12px;
-            color: var(--accent);
-            font-weight: 600;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-        }
-
-        .msg-ai h4 {
-            color: #fff;
-            margin: 12px 0 6px;
-            font-size: 16px;
-        }
-
-        .msg-ai p {
-            margin-bottom: 10px;
-            color: #e2e8f0;
-        }
-
-        .msg-ai ul {
-            margin-left: 20px;
-            margin-bottom: 12px;
-            color: #cbd5e1;
-        }
-
-        .msg-ai li {
-            margin-bottom: 5px;
-        }
-
-        .source-footer {
-            margin-top: 14px;
-            padding-top: 10px;
-            border-top: 1px solid var(--glass-border);
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .source-link {
-            font-size: 12px;
-            color: var(--accent);
-            text-decoration: none;
-            background: rgba(16, 185, 129, 0.1);
-            padding: 4px 12px;
+            padding: 3px 10px;
             border-radius: 12px;
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(245, 158, 11, 0.3);
         }
-
-        .dock-container {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            padding: 16px;
-            background: linear-gradient(to top, #05070c 60%, transparent);
-            display: flex;
-            justify-content: center;
+        /* Панель загрузки нейросети */
+        .loader-box {
+            max-width: 600px;
+            margin: auto;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            text-align: center;
         }
-
-        .search-bar {
-            width: 100%;
-            max-width: 740px;
-            background: rgba(20, 27, 41, 0.85);
-            backdrop-filter: blur(16px);
-            border: 1px solid var(--glass-border);
-            border-radius: 28px;
-            padding: 6px 8px 6px 20px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        .loader-box h2 {
+            margin-bottom: 10px;
+            font-size: 20px;
         }
-
-        .search-bar:focus-within {
-            border-color: var(--accent);
+        .loader-box p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+            line-height: 1.5;
         }
-
-        .search-bar input {
-            flex: 1;
-            background: transparent;
+        .start-btn {
+            background: var(--accent);
+            color: #000;
             border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .start-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .progress-wrap {
+            display: none;
+            margin-top: 20px;
+            text-align: left;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #262932;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            transition: width 0.2s;
+        }
+        .status-text {
+            font-size: 12px;
+            color: var(--muted);
+            font-family: monospace;
+        }
+        /* Чат */
+        .chat-area {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+        .messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .msg {
+            padding: 14px 18px;
+            border-radius: 14px;
+            max-width: 82%;
+            line-height: 1.55;
+            font-size: 15px;
+            white-space: pre-wrap;
+        }
+        .msg.user {
+            align-self: flex-end;
+            background: #2563eb;
             color: #fff;
+        }
+        .msg.ai {
+            align-self: flex-start;
+            background: var(--panel);
+            border: 1px solid var(--border);
+        }
+        .input-bar {
+            padding: 16px;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid var(--border);
+        }
+        input {
+            flex: 1;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px 16px;
+            border-radius: 10px;
             font-size: 15px;
             outline: none;
         }
-
-        .ask-btn {
+        input:focus {
+            border-color: var(--accent);
+        }
+        .send-btn {
             background: var(--accent);
-            color: #042f2e;
+            color: #000;
             border: none;
-            border-radius: 22px;
-            padding: 10px 20px;
-            font-weight: 600;
-            font-size: 14px;
+            padding: 0 22px;
+            border-radius: 10px;
+            font-weight: 700;
             cursor: pointer;
         }
-
-        .ask-btn:hover {
-            background: #34d399;
+        .send-btn:disabled {
+            opacity: 0.5;
         }
     </style>
 </head>
 <body>
 
 <header>
-    <div class="brand">
-        <div class="status-dot"></div>
-        <span>Aether Web AI</span>
-    </div>
-    <button class="clear-btn" onclick="clearDialog()">Очистить чат</button>
+    <div class="title">🧠 LocalLLM <span class="badge" id="hwBadge">Ожидание запуска</span></div>
 </header>
 
-<div class="chat-viewport" id="viewport">
-    <div class="chat-stream" id="stream">
-        <div class="hero" id="heroScreen">
-            <div class="hero-icon">🌐</div>
-            <h1>Что вы хотите узнать?</h1>
-            <p>Я автоматически ищу информацию в открытых базах интернета, анализирую факты и формирую ответ без ручных настроек.</p>
-            <div class="pills">
-                <div class="pill" onclick="quickAsk('Что такое квантовый компьютер?')">⚛️ Квантовый компьютер</div>
-                <div class="pill" onclick="quickAsk('Кто такой Леонардо да Винчи?')">🎨 Леонардо да Винчи</div>
-                <div class="pill" onclick="quickAsk('Как устроена Солнечная система?')">🪐 Солнечная система</div>
-                <div class="pill" onclick="quickAsk('Сколько будет (480 / 6) * 15?')">🧮 Решить пример</div>
-            </div>
-        </div>
+<div class="loader-box" id="loaderBox">
+    <h2>Запуск локальной нейросети</h2>
+    <p>Модель <b>Qwen2.5-0.5B</b> загрузится в память вашего браузера один раз (~380 МБ). После этого ИИ будет генерировать ответы полностью автономно на вашем устройстве.</p>
+    <button class="start-btn" id="initBtn">Загрузить и запустить ИИ</button>
+
+    <div class="progress-wrap" id="progressWrap">
+        <div class="status-text" id="statusText">Инициализация движка...</div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
     </div>
 </div>
 
-<div class="dock-container">
-    <div class="search-bar">
-        <input type="text" id="promptInput" placeholder="Задайте любой вопрос для поиска в сети..." autocomplete="off">
-        <button class="ask-btn" id="submitBtn">Спросить</button>
+<div class="chat-area" id="chatArea">
+    <div class="messages" id="messages">
+        <div class="msg ai">Привет! Я работаю локально прямо в твоём браузере. Задай мне любой вопрос или попроси что-нибудь придумать.</div>
+    </div>
+    <div class="input-bar">
+        <input type="text" id="promptInput" placeholder="Напишите сообщение нейросети..." autocomplete="off">
+        <button class="send-btn" id="sendBtn">Отправить</button>
     </div>
 </div>
 
-<script>
-    const viewport = document.getElementById('viewport');
-    const stream = document.getElementById('stream');
+<script type="module">
+    import { pipeline, env } from 'https://jsdelivr.net';
+
+    // Разрешаем загрузку модели с Hugging Face и кэширование в браузере
+    env.allowLocalModels = false;
+
+    const initBtn = document.getElementById('initBtn');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressFill = document.getElementById('progressFill');
+    const statusText = document.getElementById('statusText');
+    const loaderBox = document.getElementById('loaderBox');
+    const chatArea = document.getElementById('chatArea');
+    const hwBadge = document.getElementById('hwBadge');
+    const messagesDiv = document.getElementById('messages');
     const promptInput = document.getElementById('promptInput');
-    const submitBtn = document.getElementById('submitBtn');
-    const heroScreen = document.getElementById('heroScreen');
+    const sendBtn = document.getElementById('sendBtn');
 
-    let lastContextTopic = "";
+    let generator = null;
+    let chatHistory = [
+        { role: "system", content: "Ты полезный и краткий ИИ-ассистент. Отвечай на русском языке." }
+    ];
 
-    function quickAsk(question) {
-        promptInput.value = question;
-        handleQuery();
+    initBtn.addEventListener('click', async () => {
+        initBtn.disabled = true;
+        progressWrap.style.display = 'block';
+
+        // Проверяем поддержку видеокарты (WebGPU) или переключаемся на процессор (WASM)
+        const hasWebGPU = !!navigator.gpu;
+        const deviceType = hasWebGPU ? 'webgpu' : 'wasm';
+        hwBadge.textContent = hasWebGPU ? 'WebGPU (Видеокарта)' : 'CPU (Процессор)';
+
+        try {
+            generator = await pipeline('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', {
+                dtype: 'q4',
+                device: deviceType,
+                progress_callback: (info) => {
+                    if (info.status === 'progress') {
+                        const pct = Math.round(info.progress);
+                        progressFill.style.width = pct + '%';
+                        statusText.textContent = `Загрузка весов (${info.file}): ${pct}%`;
+                    } else if (info.status === 'ready') {
+                        statusText.textContent = 'Нейросеть готова к работе!';
+                    }
+                }
+            });
+
+            loaderBox.style.display = 'none';
+            chatArea.style.display = 'flex';
+        } catch (err) {
+            statusText.textContent = 'Ошибка загрузки: ' + err.message;
+            initBtn.disabled = false;
+        }
+    });
+
+    async function generateReply() {
+        const text = promptInput.value.trim();
+        if (!text || !generator) return;
+
+        promptInput.value = '';
+        promptInput.disabled = true;
+        sendBtn.disabled = true;
+
+        // Выводим сообщение пользователя
+        const userMsg = document.createElement('div');
+        userMsg.className = 'msg user';
+        userMsg.textContent = text;
+        messagesDiv.appendChild(userMsg);
+
+        // Заглушка ответа ИИ
+        const aiMsg = document.createElement('div');
+        aiMsg.className = 'msg ai';
+        aiMsg.textContent = 'Думаю...';
+        messagesDiv.appendChild(aiMsg);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+        chatHistory.push({ role: "user", content: text });
+
+        try {
+            const output = await generator(chatHistory, {
+                max_new_tokens: 256,
+                temperature: 0.7,
+                do_sample: true
+            });
+
+            const reply = output[0].generated_text.at(-1).content;
+            aiMsg.textContent = reply;
+            chatHistory.push({ role: "assistant", content: reply });
+        } catch (e) {
+            aiMsg.textContent = 'Ошибка генерации: ' + e.message;
+        }
+
+        promptInput.disabled = false;
+        sendBtn.disabled = false;
+        promptInput.focus();
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
     }
 
-    function clearDialog() {
-        lastContextTopic = "";
-        stream.innerHTML = '';
-        stream.appendChild(heroScreen);
-        heroScreen.style.display = 'block';
-    }
+    sendBtn.addEventListener('click', generateReply);
+    promptInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') generateReply();
+    });
+</script>
 
-    function solveMathIfPresent(text) {
-        const cleaned = text.replace(/сколько будет|посчитай|реши|вычисли|[?=]/gi, '').trim();
-        if (/^[0-9+\-*/().\s]+$/.test(cleaned) && /[0-9]/.test(cleaned) && /[+\-*/]/.test(cleaned)) {
-            try {
-                const answer = Function('"use strict";return (' + cleaned + ')')();
-if (sources.length > 1) {
-const secondary = sources[1];
-const secFirst = (secondary.text.match(/[^.!?]+[.!?]+/) || [secondary.text])[0];
-html += <h4>Связанная тема: ${secondary.title}</h4><p>${secFirst}</p>;
-}
-html += <div class="source-footer">;
-sources.forEach(src => {
-html += <a class="source-link" href="${src.url}" target="_blank" rel="noopener">Источник: ${src.title} ↗</a>;
-});
-html += </div>;
-return html;
-}
-async function handleQuery() {
-const text = promptInput.value.trim();
-if (!text) return;
-if (heroScreen) heroScreen.style.display = 'none';
-promptInput.value = '';
-const userWrap = document.createElement('div');
-userWrap.className = 'msg-wrapper';
-userWrap.innerHTML = <div class="msg-user">${text}</div>;
-stream.appendChild(userWrap);
-const aiWrap = document.createElement('div');
-aiWrap.className = 'msg-wrapper';
-aiWrap.innerHTML = <div class="msg-ai"><div class="ai-badge">⚡ Поиск в сети...</div><div class="ai-content"><p style="color: var(--text-secondary);">Анализирую запрос и загружаю данные...</p></div></div>;
-stream.appendChild(aiWrap);
-viewport.scrollTop = viewport.scrollHeight;
-const badge = aiWrap.querySelector('.ai-badge');
-const contentBox = aiWrap.querySelector('.ai-content');
-const mathResult = solveMathIfPresent(text);
-if (mathResult) {
-badge.textContent = "⚡ Вычислено";
-contentBox.innerHTML = mathResult;
-viewport.scrollTop = viewport.scrollHeight;
-return;
-}
-const greetingCheck = text.toLowerCase().replace(/[?!.,]/g, '').trim();
-if (['привет', 'здравствуй', 'хай', 'добрый день'].includes(greetingCheck)) {
-badge.textContent = "⚡ Aether AI";
-contentBox.innerHTML = <p>Привет! Задайте любой вопрос — я найду актуальную информацию в интернете и структурирую ответ.</p>;
-return;
-}
-const topic = prepareSearchTopic(text);
-let foundSources = await fetchFromWikipedia(topic);
-if (!foundSources) {
-foundSources = await fetchFromDuckDuckGo(topic);
-}
-badge.textContent = "⚡ Ответ из интернета";
-contentBox.innerHTML = buildFormattedAnswer(text, foundSources);
-viewport.scrollTop = viewport.scrollHeight;
-}
-submitBtn.addEventListener('click', handleQuery);
-promptInput.addEventListener('keypress', (e) => {
-if (e.key === 'Enter') handleQuery();
-});
+</body>
+</html>
