@@ -3,309 +3,368 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Local Neural Engine — ИИ в браузере</title>
+    <title>NeuralWorkstation — Локальный ИИ-инструмент</title>
     <style>
         :root {
-            --bg: #0c0d10;
-            --panel: #16181d;
-            --border: #262932;
-            --accent: #f59e0b;
-            --text: #e5e7eb;
-            --muted: #9ca3af;
+            --bg-app: #0f1115;
+            --bg-panel: #171a21;
+            --bg-input: #111318;
+            --border: #282d37;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --text-main: #f3f4f6;
+            --text-dim: #9ca3af;
+            --success: #10b981;
         }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', system-ui, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
+
         body {
-            background-color: var(--bg);
-            color: var(--text);
-            height: 100vh;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
         }
-        header {
-            padding: 16px 24px;
-            background: var(--panel);
+
+        .topbar {
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .engine-status {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: #1f242d;
+            color: var(--text-dim);
+            border: 1px solid var(--border);
+        }
+
+        .engine-status.ready {
+            color: var(--success);
+            border-color: rgba(16, 185, 129, 0.3);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .init-btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .init-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .init-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .progress-container {
+            display: none;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 24px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-bottom: 6px;
+            font-family: monospace;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: #222630;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            transition: width 0.15s;
+        }
+
+        .toolbar {
+            padding: 16px 24px 0 24px;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .mode-btn {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mode-btn:hover {
+            color: var(--text-main);
+            border-color: #3e4554;
+        }
+
+        .mode-btn.active {
+            background: rgba(59, 130, 246, 0.15);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .workspace {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 16px 24px 24px 24px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .pane {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 420px;
+        }
+
+        .pane-header {
+            padding: 12px 16px;
             border-bottom: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dim);
+            background: rgba(0, 0, 0, 0.15);
         }
-        .title {
-            font-weight: 700;
-            font-size: 17px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .badge {
-            font-size: 12px;
-            padding: 3px 10px;
-            border-radius: 12px;
-            background: rgba(245, 158, 11, 0.15);
-            color: var(--accent);
-            border: 1px solid rgba(245, 158, 11, 0.3);
-        }
-        /* Панель загрузки нейросети */
-        .loader-box {
-            max-width: 600px;
-            margin: auto;
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 28px;
-            text-align: center;
-        }
-        .loader-box h2 {
-            margin-bottom: 10px;
-            font-size: 20px;
-        }
-        .loader-box p {
-            color: var(--muted);
-            font-size: 14px;
-            margin-bottom: 20px;
-            line-height: 1.5;
-        }
-        .start-btn {
-            background: var(--accent);
-            color: #000;
+
+        textarea {
+            flex: 1;
+            background: var(--bg-input);
             border: none;
-            padding: 12px 24px;
-            border-radius: 10px;
-            font-weight: 700;
-            font-size: 15px;
-            cursor: pointer;
-        }
-        .start-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        .progress-wrap {
-            display: none;
-            margin-top: 20px;
-            text-align: left;
-        }
-        .progress-bar {
-            width: 100%;
-            height: 8px;
-            background: #262932;
-            border-radius: 4px;
-            overflow: hidden;
-            margin-top: 8px;
-        }
-        .progress-fill {
-            height: 100%;
-            width: 0%;
-            background: var(--accent);
-            transition: width 0.2s;
-        }
-        .status-text {
-            font-size: 12px;
-            color: var(--muted);
-            font-family: monospace;
-        }
-        /* Чат */
-        .chat-area {
-            display: none;
-            flex: 1;
-            flex-direction: column;
-            max-width: 800px;
-            width: 100%;
-            margin: 0 auto;
-            overflow: hidden;
-        }
-        .messages {
-            flex: 1;
-            padding: 20px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-        .msg {
-            padding: 14px 18px;
-            border-radius: 14px;
-            max-width: 82%;
-            line-height: 1.55;
-            font-size: 15px;
-            white-space: pre-wrap;
-        }
-        .msg.user {
-            align-self: flex-end;
-            background: #2563eb;
-            color: #fff;
-        }
-        .msg.ai {
-            align-self: flex-start;
-            background: var(--panel);
-            border: 1px solid var(--border);
-        }
-        .input-bar {
+            color: var(--text-main);
             padding: 16px;
-            display: flex;
-            gap: 10px;
-            border-top: 1px solid var(--border);
-        }
-        input {
-            flex: 1;
-            background: var(--panel);
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 12px 16px;
-            border-radius: 10px;
-            font-size: 15px;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: none;
             outline: none;
         }
-        input:focus {
-            border-color: var(--accent);
+
+        .output-box {
+            flex: 1;
+            background: var(--bg-input);
+            padding: 16px;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: 'Consolas', 'Monaco', monospace;
+            color: #e2e8f0;
         }
-        .send-btn {
+
+        .pane-footer {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-panel);
+        }
+
+        .action-btn {
             background: var(--accent);
-            color: #000;
+            color: #fff;
             border: none;
-            padding: 0 22px;
-            border-radius: 10px;
-            font-weight: 700;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
             cursor: pointer;
         }
-        .send-btn:disabled {
-            opacity: 0.5;
+
+        .action-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .action-btn:disabled {
+            background: #2b313e;
+            color: #6b7280;
+            cursor: not-allowed;
+        }
+
+        .secondary-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .secondary-btn:hover {
+            color: var(--text-main);
+            border-color: var(--text-dim);
+        }
+
+        @media (max-width: 800px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
 
-<header>
-    <div class="title">🧠 LocalLLM <span class="badge" id="hwBadge">Ожидание запуска</span></div>
-</header>
+<div class="topbar">
+    <div class="logo">
+        <span>⚙️ NEURAL WORKSTATION</span>
+        <span class="engine-status" id="statusBadge">Ядро не загружено</span>
+    </div>
+    <button class="init-btn" id="loadModelBtn">Загрузить нейросеть (~380 МБ)</button>
+</div>
 
-<div class="loader-box" id="loaderBox">
-    <h2>Запуск локальной нейросети</h2>
-    <p>Модель <b>Qwen2.5-0.5B</b> загрузится в память вашего браузера один раз (~380 МБ). После этого ИИ будет генерировать ответы полностью автономно на вашем устройстве.</p>
-    <button class="start-btn" id="initBtn">Загрузить и запустить ИИ</button>
-
-    <div class="progress-wrap" id="progressWrap">
-        <div class="status-text" id="statusText">Инициализация движка...</div>
-        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="progress-container" id="progressContainer">
+    <div class="progress-info">
+        <span id="progressLabel">Подготовка файлов модели...</span>
+        <span id="progressPercent">0%</span>
+    </div>
+    <div class="progress-track">
+        <div class="progress-bar" id="progressBar"></div>
     </div>
 </div>
 
-<div class="chat-area" id="chatArea">
-    <div class="messages" id="messages">
-        <div class="msg ai">Привет! Я работаю локально прямо в твоём браузере. Задай мне любой вопрос или попроси что-нибудь придумать.</div>
+<div class="toolbar" id="modeToolbar">
+    <button class="mode-btn active" data-mode="code">💻 Генератор кода</button>
+    <button class="mode-btn" data-mode="translate">🌐 Переводчик (RU ↔ EN)</button>
+    <button class="mode-btn" data-mode="summary">📝 Краткий пересказ</button>
+    <button class="mode-btn" data-mode="math">🧮 Решатель задач</button>
+    <button class="mode-btn" data-mode="qa">📌 Ответ на вопрос</button>
+</div>
+
+<div class="workspace">
+    <div class="pane">
+        <div class="pane-header">
+            <span id="inputTitle">ЗАДАЧА НА НАПИСАНИЕ КОДА</span>
+            <button class="secondary-btn" id="clearInputBtn">Очистить</button>
+        </div>
+        <textarea id="sourceInput" placeholder="Опишите, какой код нужно написать (например: функция на Python для сортировки списка чисел)..."></textarea>
+        <div class="pane-footer">
+            <span style="font-size: 12px; color: var(--text-dim);" id="modeHint">Выдаёт чистый код без лишних слов</span>
+            <button class="action-btn" id="runBtn" disabled>Выполнить</button>
+        </div>
     </div>
-    <div class="input-bar">
-        <input type="text" id="promptInput" placeholder="Напишите сообщение нейросети..." autocomplete="off">
-        <button class="send-btn" id="sendBtn">Отправить</button>
+
+    <div class="pane">
+        <div class="pane-header">
+            <span>РЕЗУЛЬТАТ ОБРАБОТКИ</span>
+            <button class="secondary-btn" id="copyBtn">Копировать</button>
+        </div>
+        <div class="output-box" id="resultOutput">Сначала нажмите кнопку «Загрузить нейросеть» в правом верхнем углу. После загрузки весов инструмент будет работать полностью автономно.</div>
     </div>
 </div>
 
 <script type="module">
     import { pipeline, env } from 'https://jsdelivr.net';
 
-    // Разрешаем загрузку модели с Hugging Face и кэширование в браузере
     env.allowLocalModels = false;
 
-    const initBtn = document.getElementById('initBtn');
-    const progressWrap = document.getElementById('progressWrap');
-    const progressFill = document.getElementById('progressFill');
-    const statusText = document.getElementById('statusText');
-    const loaderBox = document.getElementById('loaderBox');
-    const chatArea = document.getElementById('chatArea');
-    const hwBadge = document.getElementById('hwBadge');
-    const messagesDiv = document.getElementById('messages');
-    const promptInput = document.getElementById('promptInput');
-    const sendBtn = document.getElementById('sendBtn');
+    const loadModelBtn = document.getElementById('loadModelBtn');
+    const statusBadge = document.getElementById('statusBadge');
+    const progressContainer = document.getElementById('progressContainer');
+    const progressLabel = document.getElementById('progressLabel');
+    const progressPercent = document.getElementById('progressPercent');
+    const progressBar = document.getElementById('progressBar');
 
-    let generator = null;
-    let chatHistory = [
-        { role: "system", content: "Ты полезный и краткий ИИ-ассистент. Отвечай на русском языке." }
-    ];
+    const modeButtons = document.querySelectorAll('.mode-btn');
+    const inputTitle = document.getElementById('inputTitle');
+    const modeHint = document.getElementById('modeHint');
+    const sourceInput = document.getElementById('sourceInput');
+    const runBtn = document.getElementById('runBtn');
+    const resultOutput = document.getElementById('resultOutput');
+    const clearInputBtn = document.getElementById('clearInputBtn');
+    const copyBtn = document.getElementById('copyBtn');
 
-    initBtn.addEventListener('click', async () => {
-        initBtn.disabled = true;
-        progressWrap.style.display = 'block';
-
-        // Проверяем поддержку видеокарты (WebGPU) или переключаемся на процессор (WASM)
-        const hasWebGPU = !!navigator.gpu;
-        const deviceType = hasWebGPU ? 'webgpu' : 'wasm';
-        hwBadge.textContent = hasWebGPU ? 'WebGPU (Видеокарта)' : 'CPU (Процессор)';
-
-        try {
-            generator = await pipeline('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', {
-                dtype: 'q4',
-                device: deviceType,
-                progress_callback: (info) => {
-                    if (info.status === 'progress') {
-                        const pct = Math.round(info.progress);
-                        progressFill.style.width = pct + '%';
-                        statusText.textContent = `Загрузка весов (${info.file}): ${pct}%`;
-                    } else if (info.status === 'ready') {
-                        statusText.textContent = 'Нейросеть готова к работе!';
-                    }
-                }
-            });
-
-            loaderBox.style.display = 'none';
-            chatArea.style.display = 'flex';
-        } catch (err) {
-            statusText.textContent = 'Ошибка загрузки: ' + err.message;
-            initBtn.disabled = false;
-        }
-    });
-
-    async function generateReply() {
-        const text = promptInput.value.trim();
-        if (!text || !generator) return;
-
-        promptInput.value = '';
-        promptInput.disabled = true;
-        sendBtn.disabled = true;
-
-        // Выводим сообщение пользователя
-        const userMsg = document.createElement('div');
-        userMsg.className = 'msg user';
-        userMsg.textContent = text;
-        messagesDiv.appendChild(userMsg);
-
-        // Заглушка ответа ИИ
-        const aiMsg = document.createElement('div');
-        aiMsg.className = 'msg ai';
-        aiMsg.textContent = 'Думаю...';
-        messagesDiv.appendChild(aiMsg);
-        messagesDiv.scrollTop = messagesDiv.scrollHeight;
-
-        chatHistory.push({ role: "user", content: text });
-
-        try {
-            const output = await generator(chatHistory, {
-                max_new_tokens: 256,
-                temperature: 0.7,
-                do_sample: true
-            });
-
-            const reply = output[0].generated_text.at(-1).content;
-            aiMsg.textContent = reply;
-            chatHistory.push({ role: "assistant", content: reply });
-        } catch (e) {
-            aiMsg.textContent = 'Ошибка генерации: ' + e.message;
-        }
-
-        promptInput.disabled = false;
-        sendBtn.disabled = false;
-        promptInput.focus();
-        messagesDiv.scrollTop = messagesDiv.scrollHeight;
-    }
-
-    sendBtn.addEventListener('click', generateReply);
-    promptInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') generateReply();
-    });
+const text = sourceInput.value.trim();
+if (!text || !generator) return;
+runBtn.disabled = true;
+runBtn.textContent = 'Обработка...';
+resultOutput.textContent = 'Выполняется генерация...';
+const messages = [
+{ role: 'system', content: toolsConfig[currentMode].systemPrompt },
+{ role: 'user', content: text }
+];
+try {
+const output = await generator(messages, {
+max_new_tokens: 400,
+temperature: currentMode === 'code' || currentMode === 'math' ? 0.2 : 0.5,
+do_sample: true
+});
+const answer = output[0].generated_text.at(-1).content;
+resultOutput.textContent = answer.trim();
+} catch (err) {
+resultOutput.textContent = 'Ошибка при обработке: ' + err.message;
+}
+runBtn.disabled = false;
+runBtn.textContent = 'Выполнить';
+});
+clearInputBtn.addEventListener('click', () => {
+sourceInput.value = '';
+sourceInput.focus();
+});
+copyBtn.addEventListener('click', () => {
+navigator.clipboard.writeText(resultOutput.textContent);
+const oldText = copyBtn.textContent;
+copyBtn.textContent = 'Скопировано!';
+setTimeout(() => copyBtn.textContent = oldText, 1500);
+});
 </script>
-
 </body>
 </html>
-import { pipeline, env } from 'https://jsdelivr.net';
