@@ -3,100 +3,410 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Мой ИИ на GitHub</title>
+  <title>AI Web Assistant</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; max-width: 750px; margin: 0 auto; padding: 20px; }
-    h1 { font-size: 1.4rem; color: #38bdf8; }
-    #status { font-size: 0.9rem; color: #94a3b8; margin-bottom: 15px; padding: 10px; background: #1e293b; border-radius: 8px; }
-    #chat { height: 55vh; overflow-y: auto; background: #1e293b; padding: 15px; border-radius: 8px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 15px; }
-    .msg { padding: 10px 14px; border-radius: 8px; line-height: 1.5; white-space: pre-wrap; max-width: 85%; }
-    .user { background: #0284c7; align-self: flex-end; }
-    .ai { background: #334155; align-self: flex-start; }
-    .controls { display: flex; gap: 10px; }
-    input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: white; font-size: 1rem; }
-    button { padding: 12px 20px; border-radius: 8px; border: none; background: #10b981; color: #0f172a; font-weight: bold; cursor: pointer; }
-    button:disabled { background: #475569; cursor: not-allowed; }
+    :root {
+      --bg-main: #212121;
+      --bg-sidebar: #171717;
+      --bg-input: #2f2f2f;
+      --bg-user: #2f2f2f;
+      --text-main: #ececec;
+      --text-muted: #9b9b9b;
+      --accent: #10a37f;
+      --border: #383838;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Боковая панель */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      border-right: 1px solid var(--border);
+      transition: transform 0.3s ease;
+    }
+
+    .new-chat-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 12px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+    .new-chat-btn:hover { background: #2a2b32; }
+
+    .sidebar-info {
+      margin-top: auto;
+      padding-top: 15px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .status-box {
+      background: #222222;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      line-height: 1.4;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      margin-right: 6px;
+    }
+    .status-dot.ready { background: var(--accent); }
+
+    /* Основная область чата */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      height: 100vh;
+    }
+
+    .header {
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+    }
+
+    .web-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      background: var(--bg-input);
+      padding: 6px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      user-select: none;
+    }
+    .web-toggle input { accent-color: var(--accent); cursor: pointer; }
+
+    .chat-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .chat-wrapper {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding-bottom: 30px;
+    }
+
+    .welcome {
+      text-align: center;
+      margin-top: 15vh;
+    }
+    .welcome h1 { font-size: 1.8rem; margin-bottom: 10px; color: #fff; }
+    .welcome p { color: var(--text-muted); font-size: 0.95rem; }
+
+    /* Сообщения */
+    .msg-row {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+      line-height: 1.6;
+      font-size: 1rem;
+    }
+    .msg-row.user { justify-content: flex-end; }
+    .msg-row.user .msg-bubble {
+      background: var(--bg-user);
+      padding: 12px 18px;
+      border-radius: 18px;
+      max-width: 75%;
+      white-space: pre-wrap;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.85rem;
+      color: #fff;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .ai-content {
+      flex: 1;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .search-badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .source-link {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .source-link:hover { text-decoration: underline; }
+
+    /* Поле ввода */
+    .input-area {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 20px 20px 20px;
+      background: var(--bg-main);
+    }
+
+    .input-box {
+      width: 100%;
+      max-width: 760px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      align-items: flex-end;
+      padding: 10px 14px;
+      gap: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+
+    textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1rem;
+      resize: none;
+      max-height: 150px;
+      min-height: 24px;
+      line-height: 1.5;
+      outline: none;
+      padding: 4px 0;
+    }
+
+    .send-btn {
+      background: #fff;
+      color: #000;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      transition: opacity 0.2s;
+      flex-shrink: 0;
+    }
+    .send-btn:disabled {
+      background: #555;
+      color: #888;
+      cursor: not-allowed;
+    }
+
+    .footer-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+    }
   </style>
 </head>
 <body>
 
-  <h1>Локальный ИИ на GitHub Pages</h1>
-  <div id="status">Загрузка нейросети в браузер (около 350 МБ при первом запуске)...</div>
-  <div id="chat"></div>
+  <!-- Боковая панель -->
+  <aside class="sidebar">
+    <button class="new-chat-btn" id="new-chat">
+      <span>+</span> Новый чат
+    </button>
 
-  <div class="controls">
-    <input type="text" id="prompt" placeholder="Напишите запрос..." disabled />
-    <button id="send" disabled>Отправить</button>
-  </div>
+    <div class="sidebar-info">
+      <div class="status-box">
+        <div><span class="status-dot" id="status-dot"></span><strong id="status-title">Загрузка ИИ...</strong></div>
+        <div id="status-desc" style="margin-top: 4px; font-size: 0.8rem;">Инициализация нейросети в браузере (Qwen 2.5)...</div>
+      </div>
+      <div>Работает локально на GitHub Pages + поиск в реальном времени.</div>
+    </div>
+  </aside>
+
+  <!-- Главный экран -->
+  <main class="main">
+    <header class="header">
+      <div>GPT-Web 2.5</div>
+      <label class="web-toggle" title="Автоматический поиск фактов в Википедии и сети">
+        <input type="checkbox" id="use-web" checked>
+        <span>🌐 Поиск в интернете</span>
+      </label>
+    </header>
+
+    <div class="chat-container" id="chat-container">
+      <div class="chat-wrapper" id="chat-wrapper">
+        <div class="welcome" id="welcome-screen">
+          <h1>Чем я могу помочь?</h1>
+          <p>Задайте любой вопрос — я найду информацию в интернете и сформулирую ответ.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-box">
+        <textarea id="prompt" rows="1" placeholder="Подождите, идёт загрузка нейросети..." disabled></textarea>
+        <button class="send-btn" id="send" disabled title="Отправить">↑</button>
+      </div>
+      <div class="footer-note">Нейросеть работает прямо в вашем браузере и использует открытые данные из интернета.</div>
+    </div>
+  </main>
 
   <script type="module">
     import { pipeline } from 'https://jsdelivr.net';
 
-    const statusEl = document.getElementById('status');
-    const chatEl = document.getElementById('chat');
+    const statusDot = document.getElementById('status-dot');
+    const statusTitle = document.getElementById('status-title');
+    const statusDesc = document.getElementById('status-desc');
+    const chatContainer = document.getElementById('chat-container');
+    const chatWrapper = document.getElementById('chat-wrapper');
+    const welcomeScreen = document.getElementById('welcome-screen');
     const promptEl = document.getElementById('prompt');
     const sendBtn = document.getElementById('send');
+    const newChatBtn = document.getElementById('new-chat');
+    const useWebCheckbox = document.getElementById('use-web');
 
-    let generator;
+    let generator = null;
+    let chatHistory = [];
 
-    function addMessage(text, sender) {
-      const div = document.createElement('div');
-      div.className = `msg ${sender}`;
-      div.textContent = text;
-      chatEl.appendChild(div);
-      chatEl.scrollTop = chatEl.scrollHeight;
-      return div;
-    }
+    // Автоматическая высота поля ввода
+    promptEl.addEventListener('input', () => {
+      promptEl.style.height = 'auto';
+      promptEl.style.height = Math.min(promptEl.scrollHeight, 150) + 'px';
+    });
 
-    async function initAI() {
-      try {
-        generator = await pipeline('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', {
-          dtype: 'q4',
-          progress_callback: (info) => {
-            if (info.status === 'progress') {
-              statusEl.textContent = `Загрузка модели: ${Math.round(info.progress)}%`;
-            }
-          }
-        });
-        statusEl.textContent = 'Нейросеть готова к работе (работает полностью в вашем браузере).';
-        promptEl.disabled = false;
-        sendBtn.disabled = false;
-      } catch (err) {
-        statusEl.textContent = 'Ошибка загрузки: ' + err.message;
-      }
-    }
+    // Очистка чата
+    newChatBtn.addEventListener('click', () => {
+      chatHistory = [];
+      chatWrapper.innerHTML = '';
+      chatWrapper.appendChild(welcomeScreen);
+      welcomeScreen.style.display = 'block';
+    });
 
-    async function handleSend() {
-      const text = promptEl.value.trim();
-      if (!text || !generator) return;
-
-      addMessage(text, 'user');
-      promptEl.value = '';
-      promptEl.disabled = true;
-      sendBtn.disabled = true;
-
-      const aiMsg = addMessage('Думаю...', 'ai');
+    // Поиск информации в интернете (Wikipedia API + DuckDuckGo Instant Answer)
+    async function searchInternet(query) {
+      // Очищаем запрос от вопросительных слов для более точного поиска
+      const cleanQuery = query
+        .replace(/^(кто такой|что такое|расскажи про|найди|когда родился|сколько|где находится|почему|как работает)\s+/i, '')
+        .replace(/[?!.]+$/, '')
+        .trim();
 
       try {
-        const messages = [
-          { role: 'system', content: 'Ты полезный ИИ-ассистент. Отвечай кратко и по делу на русском языке.' },
-          { role: 'user', content: text }
-        ];
-        const output = await generator(messages, { max_new_tokens: 256, temperature: 0.7 });
-        aiMsg.textContent = output[0].generated_text.at(-1).content;
-      } catch (err) {
-        aiMsg.textContent = 'Ошибка генерации: ' + err.message;
-      } finally {
-        promptEl.disabled = false;
-        sendBtn.disabled = false;
-        promptEl.focus();
-      }
-    }
+        // 1. Поиск в русской Википедии
+        const searchUrl = `https://wikipedia.org{encodeURIComponent(cleanQuery)}&format=json&origin=*&srlimit=1`;
+        const searchRes = await fetch(searchUrl);
+        const searchData = await searchRes.json();
 
-    sendBtn.addEventListener('click', handleSend);
-    promptEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleSend(); });
+        if (searchData?.query?.search?.length > 0) {
+          const title = searchData.query.search[0].title;
+          const summaryUrl = `https://wikipedia.org{encodeURIComponent(title)}`;
+          const summaryRes = await fetch(summaryUrl);
+          const summaryData = await summaryRes.json();
 
-    initAI();
-  </script>
-</body>
-</html>
+class="search-badge">🌐 Найдено: ${webContext.sourceTitle}</span>;
+} else {
+aiUI.searchStatus.innerHTML = <span class="search-badge" style="color:#9b9b9b;background:rgba(255,255,255,0.05);">Ответ на основе знаний нейросети</span>;
+}
+}
+// Формируем инструкцию для модели
+let systemPrompt = 'Ты умный и вежливый ИИ-ассистент в стиле ChatGPT. Отвечай понятно, структурированно и на русском языке.';
+let userPrompt = text;
+if (webContext) {
+userPrompt = Используй следующую актуальную информацию из интернета, чтобы точно ответить на вопрос пользователя.\n\nИнформация из сети:\n"${webContext.text}"\n\nВопрос пользователя: ${text};
+}
+const messages = [
+{ role: 'system', content: systemPrompt },
+...chatHistory.slice(-4), // Сохраняем контекст последних 2 пар реплик
+{ role: 'user', content: userPrompt }
+];
+try {
+const output = await generator(messages, {
+max_new_tokens: 350,
+temperature: 0.6,
+repetition_penalty: 1.15
+});
+const reply = output[0].generated_text.at(-1).content;
+aiUI.answerText.textContent = reply;
+if (webContext && webContext.sourceUrl) {
+aiUI.sourceArea.innerHTML = <a class="source-link" href="${webContext.sourceUrl}" target="_blank" rel="noopener">↗ Источник: ${webContext.sourceTitle}</a>;
+}
+chatHistory.push({ role: 'user', content: text });
+chatHistory.push({ role: 'assistant', content: reply });
+} catch (err) {
+aiUI.answerText.textContent = 'Произошла ошибка при генерации ответа: ' + err.message;
+} finally {
+promptEl.disabled = false;
+sendBtn.disabled = false;
+promptEl.focus();
+chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+}
+sendBtn.addEventListener('click', handleSend);
+promptEl.addEventListener('keydown', (e) => {
+if (e.key === 'Enter' && !e.shiftKey) {
+e.preventDefault();
+handleSend();
+}
+});
+initAI();
