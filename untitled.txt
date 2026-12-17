@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мой ИИ на GitHub</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; max-width: 750px; margin: 0 auto; padding: 20px; }
+    h1 { font-size: 1.4rem; color: #38bdf8; }
+    #status { font-size: 0.9rem; color: #94a3b8; margin-bottom: 15px; padding: 10px; background: #1e293b; border-radius: 8px; }
+    #chat { height: 55vh; overflow-y: auto; background: #1e293b; padding: 15px; border-radius: 8px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 15px; }
+    .msg { padding: 10px 14px; border-radius: 8px; line-height: 1.5; white-space: pre-wrap; max-width: 85%; }
+    .user { background: #0284c7; align-self: flex-end; }
+    .ai { background: #334155; align-self: flex-start; }
+    .controls { display: flex; gap: 10px; }
+    input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: white; font-size: 1rem; }
+    button { padding: 12px 20px; border-radius: 8px; border: none; background: #10b981; color: #0f172a; font-weight: bold; cursor: pointer; }
+    button:disabled { background: #475569; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+  <h1>Локальный ИИ на GitHub Pages</h1>
+  <div id="status">Загрузка нейросети в браузер (около 350 МБ при первом запуске)...</div>
+  <div id="chat"></div>
+
+  <div class="controls">
+    <input type="text" id="prompt" placeholder="Напишите запрос..." disabled />
+    <button id="send" disabled>Отправить</button>
+  </div>
+
+  <script type="module">
+    import { pipeline } from 'https://jsdelivr.net';
+
+    const statusEl = document.getElementById('status');
+    const chatEl = document.getElementById('chat');
+    const promptEl = document.getElementById('prompt');
+    const sendBtn = document.getElementById('send');
+
+    let generator;
+
+    function addMessage(text, sender) {
+      const div = document.createElement('div');
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
+      return div;
+    }
+
+    async function initAI() {
+      try {
+        generator = await pipeline('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', {
+          dtype: 'q4',
+          progress_callback: (info) => {
+            if (info.status === 'progress') {
+              statusEl.textContent = `Загрузка модели: ${Math.round(info.progress)}%`;
+            }
+          }
+        });
+        statusEl.textContent = 'Нейросеть готова к работе (работает полностью в вашем браузере).';
+        promptEl.disabled = false;
+        sendBtn.disabled = false;
+      } catch (err) {
+        statusEl.textContent = 'Ошибка загрузки: ' + err.message;
+      }
+    }
+
+    async function handleSend() {
+      const text = promptEl.value.trim();
+      if (!text || !generator) return;
+
+      addMessage(text, 'user');
+      promptEl.value = '';
+      promptEl.disabled = true;
+      sendBtn.disabled = true;
+
+      const aiMsg = addMessage('Думаю...', 'ai');
+
+      try {
+        const messages = [
+          { role: 'system', content: 'Ты полезный ИИ-ассистент. Отвечай кратко и по делу на русском языке.' },
+          { role: 'user', content: text }
+        ];
+        const output = await generator(messages, { max_new_tokens: 256, temperature: 0.7 });
+        aiMsg.textContent = output[0].generated_text.at(-1).content;
+      } catch (err) {
+        aiMsg.textContent = 'Ошибка генерации: ' + err.message;
+      } finally {
+        promptEl.disabled = false;
+        sendBtn.disabled = false;
+        promptEl.focus();
+      }
+    }
+
+    sendBtn.addEventListener('click', handleSend);
+    promptEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleSend(); });
+
+    initAI();
+  </script>
+</body>
+</html>
